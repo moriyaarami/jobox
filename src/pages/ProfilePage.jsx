@@ -194,20 +194,15 @@ const ProfilePage = () => {
       <Card>
         <CardContent className="p-6">
           <div className="flex flex-col md:flex-row gap-6">
-            <div className="flex-shrink-0">
+            <div className="flex-shrink-0 ">
               <Avatar className="w-24 h-24">
                 <AvatarImage src={candidate.profileImage} />
                 <AvatarFallback className="text-2xl">
                   {candidate.name.split(' ').map(n => n[0]).join('')}
                 </AvatarFallback>
               </Avatar>
-              <div className="flex items-center justify-center mt-2 gap-1 ">
-               {/*  {candidate.isOnline && (
-                  <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                )} */}
-                {/* <span className="text-xs text-muted-foreground">
-                  {candidate.isOnline ? 'מחובר עכשיו' : 'לא מחובר'}
-                </span> */}
+              <div className="flex items-center justify-center mt-2 gap-2 ">
+              
                 <GhostModeButton defaultValue="active" onChange={(m)=>console.log(m)} />
               </div>
             </div>

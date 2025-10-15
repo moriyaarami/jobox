@@ -1,11 +1,15 @@
+
+
 // Centralized routing structure for Jobox
 export const Routes = {
   home: "/",
   login: "/login",
   signup: "/signup",
+  OnboardingWizard: "/onboarding-wizard",
   onboarding: "/onboarding",
   seekerDash: "/seeker/dashboard",
   employerDash: "/employer/dashboard",
+  onboarding: "/onboarding",
   search: "/search",
   profile: (id) => `/profile/${id}`,
   employerProfile: (id) => `/employer/profile/${id}`,

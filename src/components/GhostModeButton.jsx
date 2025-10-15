@@ -62,9 +62,9 @@ export default function GhostModeButton({
         )}
       >
         {mode === "active" ? (
-          <Eye aria-hidden className="h-5 w-5" />
+          <Eye aria-hidden className="h-4 w-4" />
         ) : (
-          <Ghost aria-hidden className="h-5 w-5" />
+          <Ghost aria-hidden className="h-4 w-4" />
         )}
       </motion.span>
 
@@ -87,76 +87,3 @@ export default function GhostModeButton({
     </button>
   );
 }
-/* 
-export default function Demo() {
-  const [controlledMode, setControlledMode] = useState("active");
-
-  return (
-    <div className="min-h-screen w-full bg-gradient-to-b from-gray-50 to-white text-gray-900 p-6">
-      <div className="mx-auto max-w-3xl space-y-8">
-        <header className="space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight">Ghost Mode Toggle</h1>
-          <p className="text-gray-600">כפתור שמחליף מצב בין <b>Active</b> ל- <b>Ghost</b>.</p>
-        </header>
-
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="rounded-2xl border bg-white p-5 shadow-sm">
-            <h2 className="mb-3 text-lg font-semibold">שימוש בסיסי</h2>
-            <GhostModeButton />
-          </div>
-
-          <div className="rounded-2xl border bg-white p-5 shadow-sm">
-            <h2 className="mb-3 text-lg font-semibold">גדלים</h2>
-            <div className="flex flex-wrap items-center gap-3">
-              <GhostModeButton size="sm" />
-              <GhostModeButton size="md" />
-              <GhostModeButton size="lg" />
-            </div>
-          </div>
-        </section>
-
-        <section className="rounded-2xl border bg-white p-5 shadow-sm">
-          <h2 className="mb-3 text-lg font-semibold">שימוש נשלט</h2>
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-3">
-              <GhostModeButton value={controlledMode} onChange={setControlledMode} />
-              <span className="text-sm text-gray-600">
-                מצב נוכחי: <b>{controlledMode}</b>
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                className="rounded-xl border px-3 py-2 text-sm hover:bg-gray-50"
-                onClick={() => setControlledMode("active")}
-              >
-                Set Active
-              </button>
-              <button
-                className="rounded-xl border px-3 py-2 text-sm hover:bg-gray-50"
-                onClick={() => setControlledMode("ghost")}
-              >
-                Set Ghost
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="rounded-2xl border bg-white p-5 shadow-sm">
-            <h2 className="mb-3 text-lg font-semibold">מושבת</h2>
-            <GhostModeButton disabled />
-          </div>
-
-          <div className="rounded-2xl border bg-white p-5 shadow-sm">
-            <h2 className="mb-3 text-lg font-semibold">רוחב מלא</h2>
-            <GhostModeButton fullWidth />
-          </div>
-        </section>
-
-        <footer className="text-sm text-gray-500">
-          טיפ חיבור למערכת: שמרי את ה-state במאגר (DB) של המשתמש/ת.
-        </footer>
-      </div>
-    </div>
-  );
-} */

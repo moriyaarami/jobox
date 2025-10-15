@@ -28,6 +28,8 @@ const AdminPage = lazy(() => import('./pages/AdminPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const DashboardPage = lazy(() => import('./pages/DashBoardPage'));
 const ProfilePageEmployer = lazy(() => import('./pages/ProfilePageEmployer'));
+const OnBoardingPage = lazy(() => import('./pages/OnBoarding'));
+const OnboardingWizard = lazy(() => import('./pages/OnboardingWizard'));
 
 // Placeholder components for routes that aren't implemented yet
 const PlaceholderPage = ({ title }) => (
@@ -38,7 +40,6 @@ const PlaceholderPage = ({ title }) => (
 );
 
 function App() {
- const{user}=useAuth();
  
   return (
     <AccessibilityProvider>
@@ -62,6 +63,16 @@ function App() {
                         <ProtectedRoute redirectTo={AppRoutes.home} condition={(isAuth)=>isAuth===true}>
                           <SignupPage />
                         </ProtectedRoute>
+                      </LazyWrapper>
+                    } />
+                    <Route path={AppRoutes.onboarding} element={
+                      <LazyWrapper>
+                        <OnBoardingPage />
+                      </LazyWrapper>
+                    } />
+                    <Route path={AppRoutes.OnboardingWizard} element={
+                      <LazyWrapper>
+                        <OnboardingWizard />
                       </LazyWrapper>
                     } />
                    {/*  <Route path="/dashboard" element={

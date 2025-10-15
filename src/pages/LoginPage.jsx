@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -8,16 +9,21 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Routes } from '@/lib/routes';
 import { Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
-import {SetLogInStorage} from '@/LocalStorage/logInStorage';
+import { SetLogInStorage } from '@/LocalStorage/logInStorage';
+import { Sparkles } from 'lucide-react';
+import { Mail } from 'lucide-react';
+import { Lock } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 const LoginPage = () => {
-  console.log("LoginPage rendered");
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  
+
+
   const { login, loginWithGoogle, loginWithLinkedIn, isAuthenticated, loading } = useAuth();
   const navigate = useNavigate();
 
@@ -39,46 +45,48 @@ const LoginPage = () => {
     }
 
     const result = await login(email, password);
-    
+    console.log(result)
     if (result.success) {
       navigate('/', { replace: true });
     } else {
       setError(result.error);
     }
-    
+
     setIsLoading(false);
     SetLogInStorage(true);
+
+
   };
 
-/*   const handleGoogleLogin = async () => {
-    setError('');
-    setIsLoading(true);
-    
-    const result = await loginWithGoogle();
-    
-    if (result.success) {
-      navigate('/', { replace: true });
-    } else {
-      setError(result.error || 'שגיאה בהתחברות עם Google');
-    }
-    
-    setIsLoading(false);
-  };
-
-  const handleLinkedInLogin = async () => {
-    setError('');
-    setIsLoading(true);
-    
-    const result = await loginWithLinkedIn();
-    
-    if (result.success) {
-      navigate('/', { replace: true });
-    } else {
-      setError(result.error || 'שגיאה בהתחברות עם LinkedIn');
-    }
-    
-    setIsLoading(false);
-  }; */
+  /*   const handleGoogleLogin = async () => {
+      setError('');
+      setIsLoading(true);
+      
+      const result = await loginWithGoogle();
+      
+      if (result.success) {
+        navigate('/', { replace: true });
+      } else {
+        setError(result.error || 'שגיאה בהתחברות עם Google');
+      }
+      
+      setIsLoading(false);
+    };
+  
+    const handleLinkedInLogin = async () => {
+      setError('');
+      setIsLoading(true);
+      
+      const result = await loginWithLinkedIn();
+      
+      if (result.success) {
+        navigate('/', { replace: true });
+      } else {
+        setError(result.error || 'שגיאה בהתחברות עם LinkedIn');
+      }
+      
+      setIsLoading(false);
+    }; */
 
   if (loading) {
     return (
@@ -89,8 +97,165 @@ const LoginPage = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-teal-50 p-4">
-      <Card className="w-full max-w-md">
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/30 flex items-center justify-center p-5 relative overflow-hidden" dir="rtl">
+      {/* Background Decoration */}
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-10 right-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute bottom-20 left-20 w-96 h-96 bg-secondary/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
+      </div>
+      <div className="w-full max-w-[500px] mx-auto relative z-10">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+        >
+          <Card className="card-minimal p-8 sm:p-12 shadow-2xl border border-border/50 backdrop-blur-sm bg-card/95">
+            <div className="text-center mb-10">
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.1 }}
+                className="mb-6"
+              >
+                <div className="flex items-center justify-center gap-3 mb-3">
+                  <span className="text-3xl font-extrabold text-gradient">הצטרפו ל-Jobox</span>
+                </div>
+                <div className="flex items-center justify-center gap-2 mb-4">
+                  <Sparkles className="w-5 h-5 text-primary" />
+                  <p className="text-sm text-primary font-semibold">
+                    פלטפורמת חיפוש העבודה ההפוכה
+                  </p>
+                </div>
+                <p className="text-muted-foreground font-normal max-w-md mx-auto leading-relaxed">
+                  הצטרפו לאלפי מחפשי עבודה ומעסיקים מרוצים
+                </p>
+              </motion.div>
+            </div>
+            {error && <p className="text-red-500 text-sm mt-2 text-center  p-3 ">{error}</p>}
+            {/* Registration Form */}
+            <form onSubmit={handleSubmit} className="space-y-6 mb-8">
+              <div>
+                <Label htmlFor="email" className="block text-sm font-medium text-foreground mb-2 text-right">
+                  כתובת אימייל
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full py-4 pr-12 pl-4 border-2 border-border rounded-xl bg-input-background transition-all duration-300 focus:border-primary focus:shadow-lg focus:shadow-primary/10"
+                    required
+                    dir="rtl"
+                  />
+                  <Mail className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="password" className="block text-sm font-medium text-foreground mb-2 text-right">
+                  סיסמה
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full py-4 pr-12 pl-12 border-2 border-border rounded-xl bg-input-background transition-all duration-300 focus:border-primary focus:shadow-lg focus:shadow-primary/10"
+                    required
+                    dir="rtl"
+                  />
+                  <Lock className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute left-4 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  </button>
+                </div>
+              </div>
+
+              <Button
+                type="submit"
+                disabled={isLoading}
+                className={`w-full py-4 btn-primary font-semibold text-lg rounded-xl transition-all duration-300 ${isLoading ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-lg hover:shadow-primary/25 hover:-translate-y-0.5'
+                  }`}
+              >
+                {isLoading ? (
+                  <div className="flex items-center justify-center">
+                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white ml-2"></div>
+                    'מתחבר'
+                  </div>
+                ) : (
+                  'כניסה למערכת'
+                )}
+              </Button>
+            </form>
+            {/* Social Login */}
+            <div className="space-y-3 mb-6">
+              <Button
+                type="button"
+                onClick={() => handleSocialLogin('google')}
+                className="w-full py-3.5 border-2 border-border rounded-xl bg-card text-foreground font-medium transition-all duration-300 hover:border-muted-foreground hover:bg-muted/20 flex items-center justify-center gap-3"
+              >
+                <span className="font-bold text-[#4285f4] text-base">G</span>
+                המשך עם Google
+              </Button>
+
+              <Button
+                type="button"
+                onClick={() => handleSocialLogin('linkedin')}
+                className="w-full py-3.5 border-2 border-border rounded-xl bg-card text-foreground font-medium transition-all duration-300 hover:border-muted-foreground hover:bg-muted/20 flex items-center justify-center gap-3"
+              >
+                <span className="font-bold text-[#0077b5] text-base">in</span>
+                המשך עם LinkedIn
+              </Button>
+            </div>
+            {/* Login/Register Toggle */}
+            <div className="text-center mb-6">
+              <p className="text-sm text-muted-foreground">
+                אין לכם חשבון?{' '}
+                <button
+                  className="text-secondary hover:text-secondary/80 font-medium transition-colors underline"
+                >
+                  <Link to={Routes.signup}>
+                    הרשמו כאן
+                  </Link>
+                </button>
+              </p>
+            </div>
+
+            {/* Back to Homepage */}
+            <div className="text-center">
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center gap-2 mx-auto py-2 px-4 rounded-lg hover:bg-muted/50"
+              >
+                <ArrowRight className="w-4 h-4" />
+                <Link to="/">
+                  חזרה לעמוד הראשי
+                </Link>
+              </motion.button>
+            </div>
+          </Card>
+
+        </motion.div>
+
+        {/* Demo Credentials */}
+        <Alert>
+          <AlertDescription>
+            <strong>חשבונות לדמו:</strong><br />
+            מחפש עבודה: seeker@example.com / password123<br />
+            מעסיק: employer@example.com / password123
+          </AlertDescription>
+        </Alert>
+      </div>
+
+
+      {/*     <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl font-bold">
             <Link to="/" className="text-primary hover:text-primary/80">
@@ -108,7 +273,7 @@ const LoginPage = () => {
             </Alert>
           )}
 
-          {/* Demo Credentials */}
+       
           <Alert>
             <AlertDescription>
               <strong>חשבונות לדמו:</strong><br />
@@ -168,16 +333,16 @@ const LoginPage = () => {
             </Button>
           </form>
           
-         {/*  <div className="relative">
+         <div className="relative">
             <div className="absolute inset-0 flex items-center">
               <span className="w-full border-t" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
               <span className="bg-background px-2 text-muted-foreground">או</span>
             </div>
-          </div> */}
+          </div> 
           
-          {/* <div className="space-y-2">
+         <div className="space-y-2">
             <Button 
               variant="outline" 
               className="w-full" 
@@ -216,7 +381,7 @@ const LoginPage = () => {
                 </>
               )}
             </Button>
-          </div> */}
+          </div>
           
           <div className="text-center text-sm">
             <span className="text-muted-foreground">אין לך חשבון? </span>
@@ -231,7 +396,7 @@ const LoginPage = () => {
             </Link>
           </div>
         </CardContent>
-      </Card>
+      </Card> */}
     </div>
   );
 };
