@@ -37,11 +37,11 @@ const SignupPage = () => {
     await SetStorage({ ...formData, userType });
     console.log('Signup attempt:', { ...formData, userType });
     // Redirect or show success message
-    /*   setTimeout(() => {
-        navigate(Routes.OnboardingWizard, { replace: true,  state: { usertype: userType, formData: formData } });
-      }, 2000); */
+    setTimeout(() => {
+      navigate(Routes.OnboardingWizard, { replace: true, state: { usertype: userType, formData: formData } });
+    }, 2000);
 
-    navigate(Routes.login)
+    /* navigate(Routes.login) */
   };
 
   /* const handleChange = (e) => {

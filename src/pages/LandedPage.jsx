@@ -3,12 +3,12 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { motion } from 'framer-motion'
-import { 
-  Users, 
-  MessageCircle, 
-  Clock, 
-  Shield, 
-  Zap, 
+import {
+  Users,
+  MessageCircle,
+  Clock,
+  Shield,
+  Zap,
   Search,
   CheckCircle,
   ArrowLeft,
@@ -36,22 +36,22 @@ import { Twitter } from 'lucide-react'
 
 function LandedPage() {
 
-  
-  const scrollToSection = (sectionId) => {
-    const element = document.getElementById(sectionId)
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' })
-    }
-  }
+  /* 
+    const scrollToSection = (sectionId) => {
+      const element = document.getElementById(sectionId)
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' })
+      }
+    } */
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* Navigation */}
       <motion.header
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="header sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border">
-          <div className="header-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="header sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border">
+        <div className="header-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
             <div className="flex items-center space-x-reverse space-x-4">
               <a href="#top" className="brand-link">
@@ -67,8 +67,7 @@ function LandedPage() {
               </a>
               <Button className="nav-button-link text-[#6B7280] bg-transparent hover:text-foreground border-transparent hover:border-border transition-colors mx-2">
                 <Link to={Routes.login}>
-                
-                כניסה למערכת
+                  כניסה למערכת
                 </Link>
               </Button>
             </nav>
@@ -78,31 +77,31 @@ function LandedPage() {
 
       {/* Hero Section */}
       <main id="top" className="main-content">
-      <motion.section 
-      initial={{ opacity: 0, y: 20 }}
+        <motion.section
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }} className="hero-section relative overflow-hidden gradient-bg-hero section-padding">
-        <div className="hero-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="hero-grid grid lg:grid-cols-2 gap-12 items-center">
-            <div className="hero-copy">
-                  <motion.span 
-                 initial={{ opacity: 0, y: 10 }}
+          <div className="hero-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="hero-grid grid lg:grid-cols-2 gap-12 items-center">
+              <div className="hero-copy">
+                <motion.span
+                  initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2 }}
                   className='hero-eyebrow inline-flex items-center gap-2 text-primary font-semibold mb-6'
-                    >
-                    <Sparkles className="eyebrow-icon w-5 h-5" />
-                      אתר התעסוקה ההפוך הראשון בישראל
-                   </motion.span>
-                  <motion.h1 
-                    initial={{ opacity: 0, y: 20 }}
+                >
+                  <Sparkles className="eyebrow-icon w-5 h-5" />
+                  אתר התעסוקה ההפוך הראשון בישראל
+                </motion.span>
+                <motion.h1
+                  initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
                   className='hero-heading text-5xl md:text-6xl lg:text-7xl font-extrabold text-foreground mb-6 leading-tight'
-                  >
-                   המקום שבו המעסיקים{' '}
+                >
+                  המקום שבו המעסיקים{' '}
                   <span className="text-gradient">מחפשים אותך</span>
-                  </motion.h1>
-                    <motion.p 
+                </motion.h1>
+                <motion.p
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.4 }}
@@ -110,15 +109,15 @@ function LandedPage() {
                 >
                   מפרופיל אחד להזדמנויות רבות – תן לעבודה הבאה שלך למצוא אותך.
                 </motion.p>
-                 <motion.div 
+                <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.5 }}
                   className="hero-ctas flex flex-col sm:flex-row gap-4 mb-8"
                 >
                   <Button
-                  size="lg"
-                  className="primary-cta btn-primary font-medium text-lg px-8 py-4"
+                    size="lg"
+                    className="primary-cta btn-primary font-medium text-lg px-8 py-4"
                   >
                     <Link to={Routes.signup} state={{ usertype: 'seeker' }} {...getRouteProps(Routes.signup)}>
                       אני מחפש עבודה
@@ -133,15 +132,15 @@ function LandedPage() {
                     </Link>
                   </Button>
                 </motion.div>
-                  <motion.div 
+                <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.6 }}
                   className="hero-social-proof flex flex-col sm:flex-row gap-6 text-sm text-gray-600 dark:text-gray-400"
                 >
                 </motion.div>
-            </div>
-              <motion.div 
+              </div>
+              <motion.div
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.4, duration: 0.6 }}
@@ -157,7 +156,7 @@ function LandedPage() {
                   />
                 </figure>
               </motion.div>
-            {/* <div className="text-center lg:text-right fade-in">
+              {/* <div className="text-center lg:text-right fade-in">
               <p  className="mb-6 text-md text-primary">
                 🚀 פלטפורמת חיפוש עבודה הפוכה
               </p>
@@ -209,16 +208,16 @@ function LandedPage() {
                 className="w-full max-w-lg mx-auto"
               />
             </div> */}
+            </div>
           </div>
-        </div>
-         {/* Background Decoration */}
+          {/* Background Decoration */}
           <div className="hero-background-decor absolute inset-0 pointer-events-none">
             <div className="decor-blob-primary absolute top-0 right-0 w-72 h-72 rounded-full blur-3xl"></div>
             <div className="decor-blob-secondary absolute bottom-0 left-0 w-96 h-96 rounded-full blur-3xl"></div>
           </div>
-      </motion.section>
-       {/* Benefits Section */}
-        <motion.section 
+        </motion.section>
+        {/* Benefits Section */}
+        <motion.section
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -233,9 +232,9 @@ function LandedPage() {
                 הגיע הזמן שחיפוש עבודה יעבוד בשבילך
               </p>
             </div>
-            
+
             <div className="benefits-grid grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-              <motion.article 
+              <motion.article
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -251,7 +250,7 @@ function LandedPage() {
                 </p>
               </motion.article>
 
-              <motion.article 
+              <motion.article
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -267,7 +266,7 @@ function LandedPage() {
                 </p>
               </motion.article>
 
-              <motion.article 
+              <motion.article
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -283,7 +282,7 @@ function LandedPage() {
                 </p>
               </motion.article>
 
-              <motion.article 
+              <motion.article
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -301,8 +300,8 @@ function LandedPage() {
             </div>
           </div>
         </motion.section>
-          {/* How It Works Section */}
-        <motion.section 
+        {/* How It Works Section */}
+        <motion.section
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -318,16 +317,16 @@ function LandedPage() {
                 תהליך פשוט ומהיר לשני הצדדים
               </p>
             </div>
-            
+
             <div className="how-grid grid lg:grid-cols-2 gap-12">
               {/* Job Seekers Steps */}
               <div className="job-seekers-steps">
                 <h3 className="job-seekers-title text-3xl font-bold text-primary mb-8 text-center">
                   למחפשי עבודה
                 </h3>
-                
+
                 <div className="space-y-8">
-                  <motion.div 
+                  <motion.div
                     initial={{ opacity: 0, x: -20 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
@@ -345,7 +344,7 @@ function LandedPage() {
                     </div>
                   </motion.div>
 
-                  <motion.div 
+                  <motion.div
                     initial={{ opacity: 0, x: -20 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
@@ -363,7 +362,7 @@ function LandedPage() {
                     </div>
                   </motion.div>
 
-                  <motion.div 
+                  <motion.div
                     initial={{ opacity: 0, x: -20 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
@@ -388,9 +387,9 @@ function LandedPage() {
                 <h3 className="employers-title text-3xl font-bold text-secondary mb-8 text-center">
                   למעסיקים
                 </h3>
-                
+
                 <div className="space-y-8">
-                  <motion.div 
+                  <motion.div
                     initial={{ opacity: 0, x: 20 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
@@ -408,7 +407,7 @@ function LandedPage() {
                     </div>
                   </motion.div>
 
-                  <motion.div 
+                  <motion.div
                     initial={{ opacity: 0, x: 20 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
@@ -426,7 +425,7 @@ function LandedPage() {
                     </div>
                   </motion.div>
 
-                  <motion.div 
+                  <motion.div
                     initial={{ opacity: 0, x: 20 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
@@ -448,8 +447,8 @@ function LandedPage() {
             </div>
           </div>
         </motion.section>
-          {/* Testimonials Section */}
-        <motion.section 
+        {/* Testimonials Section */}
+        <motion.section
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -462,12 +461,12 @@ function LandedPage() {
                 אנשים אמיתיים, תוצאות אמיתיות
               </h2>
               <p className="testimonials-subheading text-xl text-gray-600 dark:text-gray-300">
-               הצטרפו לאלפי מחפשי עבודה ומעסיקים מרוצים
+                הצטרפו לאלפי מחפשי עבודה ומעסיקים מרוצים
               </p>
             </div>
-            
+
             <div className="testimonials-grid grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-              <motion.article 
+              <motion.article
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -494,7 +493,7 @@ function LandedPage() {
                 </div>
               </motion.article>
 
-              <motion.article 
+              <motion.article
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -523,8 +522,8 @@ function LandedPage() {
             </div>
           </div>
         </motion.section>
-  {/* CTA Sections */}
-        <motion.section 
+        {/* CTA Sections */}
+        <motion.section
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -538,18 +537,18 @@ function LandedPage() {
             <p className="lead opacity-90 mb-8">
               הצטרף לאלפי מחפשי עבודה שכבר מצאו את המשרה הבאה שלהם
             </p>
-            <Button 
-              size="lg" 
+            <Button
+              size="lg"
               className="bg-white text-jobox-pink hover:bg-gray-100 font-medium text-lg px-8 py-4"
             >
-              <Link to={Routes.signup} state={{usertype:'seeker'}} {...getRouteProps(Routes.signup)}>
+              <Link to={Routes.signup} state={{ usertype: 'seeker' }} {...getRouteProps(Routes.signup)}>
                 צור פרופיל חינם
               </Link>
             </Button>
           </div>
         </motion.section>
 
-        <motion.section 
+        <motion.section
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -564,19 +563,19 @@ function LandedPage() {
                   פתחו חשבון חברה מאומת והתחילו לגייס היום.
                 </p>
               </div>
-              <Button 
+              <button
                 className="cta-employers-button btn-secondary whitespace-nowrap"
               >
-                <Link to={Routes.signup} state={{usertype:'employer'}} {...getRouteProps(Routes.signup)}>
+                <Link to={Routes.signup} state={{ usertype: 'employer' }} {...getRouteProps(Routes.signup)}>
                   למדו איך זה עובד
                 </Link>
-              </Button>
+              </button>
             </div>
           </div>
         </motion.section>
-</main>
-{/* Footer */}
-      <motion.footer 
+      </main>
+      {/* Footer */}
+      <motion.footer
         initial={{ opacity: 0, y: 40 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
@@ -593,16 +592,16 @@ function LandedPage() {
               </p>
               <div className="footer-social-links flex gap-4">
                 <a href="https://www.linkedin.com" target="_blank" rel="noopener" className="social-link text-gray-400 hover:text-blue-400 transition-colors">
-                <Linkedin className="w-5 h-5"/>
-               
+                  <Linkedin className="w-5 h-5" />
+
                 </a>
                 <a href="https://twitter.com" target="_blank" rel="noopener" className="social-link text-gray-400 hover:text-blue-400 transition-colors">
-             <Twitter className="w-5 h-5"/>
-               
+                  <Twitter className="w-5 h-5" />
+
                 </a>
                 <a href="https://facebook.com" target="_blank" rel="noopener" className="social-link text-gray-400 hover:text-blue-400 transition-colors">
-                  <Facebook className="w-5 h-5"/>
-                 
+                  <Facebook className="w-5 h-5" />
+
                 </a>
               </div>
             </div>
@@ -632,20 +631,19 @@ function LandedPage() {
               <h4 className="footer-legal-heading font-semibold mb-4 text-[14px]">מידע</h4>
               <ul className="footer-legal-list space-y-2">
                 <li>
-                  <button 
-                   
-                    className="text-gray-400 hover:text-white transition-colors cursor-pointer underline"
-                  >
+
+                  <Link to={Routes.terms} className="text-gray-400 hover:text-white transition-colors cursor-pointer underline">
                     תקנון האתר
-                  </button>
+                  </Link>
                 </li>
-       <li><span className="text-gray-400">מפת האתר</span></li>
+
+                <li><span className="text-gray-400">מפת האתר</span></li>
                 <li><span className="text-gray-400">אבטחת מידע</span></li>
                 <li><span className="text-gray-400">נגישות</span></li>
               </ul>
             </div>
           </div>
-          
+
           <div className="footer-bottom border-t border-gray-800 mt-12 pt-8 text-center">
             <p className="text-gray-400">© 2025 Jobox. כל הזכויות שמורות.</p>
           </div>

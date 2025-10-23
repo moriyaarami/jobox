@@ -27,12 +27,6 @@ const LoginPage = () => {
   const { login, loginWithGoogle, loginWithLinkedIn, isAuthenticated, loading } = useAuth();
   const navigate = useNavigate();
 
-  /* useEffect(() => {
-    if (isAuthenticated && !loading) {
-      navigate('/', { replace: true });
-    }
-  }, [isAuthenticated, loading, navigate]); */
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
