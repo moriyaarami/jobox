@@ -121,6 +121,7 @@ export const PaymentProvider = ({ children }) => {
   };
 
   const processPayment = async (invoiceId, paymentMethodId) => {
+    void paymentMethodId; // reserved for the future payment provider
     try {
       await new Promise(resolve => setTimeout(resolve, 2000));
       
