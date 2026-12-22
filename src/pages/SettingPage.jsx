@@ -54,6 +54,7 @@ const SettingsPage = () => {
   };
 
   const handleNotificationSave = (settings) => {
+    void settings; // persistence is not wired up yet
     setHasUnsavedChanges(false);
     toast.success("הגדרות התראות נשמרו", {
       description: "ההגדרות החדשות יכנסו לתוקף מיידית.",

@@ -1,5 +1,5 @@
-import { useState, useRef } from 'react';
-import { useParams } from 'react-router-dom';
+import { useState, useRef, useEffect } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -27,8 +27,16 @@ import {
   FileText,
   Download
 } from 'lucide-react';
-import { useAuth } from '@/contexts/AuthContext';
 import  GhostModeButton  from '@/components/GhostModeButton';
+import { getCandidateProfile } from '@/lib/candidates';
+import {
+  deleteProfile,
+  isProfileDeleted,
+  loadProfileState,
+  resolveProfile,
+  saveProfileOverride,
+} from '@/lib/profileStorage';
+import { Routes } from '@/lib/routes';
 
 const ProfilePage = () => {
   const { id } = useParams();
@@ -38,56 +46,28 @@ const ProfilePage = () => {
   const [cvFile, setCvFile] = useState(null);
   const fileInputRef = useRef(null);
 
-  const { user } = useAuth();
+  // The candidate comes from the shared mock data (src/lib/candidates.js),
+  // with local edits/deletion layered on top (src/lib/profileStorage.js).
+  // null candidate = unknown id or a locally deleted profile.
+  const [candidate, setCandidate] = useState(() =>
+    resolveProfile(getCandidateProfile(id), loadProfileState(localStorage)),
+  );
+  const [editForm, setEditForm] = useState(() => candidate);
+  const [isDeleted, setIsDeleted] = useState(() =>
+    isProfileDeleted(loadProfileState(localStorage), id),
+  );
 
-  // Mock candidate data - now as state to allow editing
-  const [candidate, setCandidate] = useState({
-    id: id || '1',
-    name: 'מועמד מקצועי',
-    title: 'מפתח Full Stack Senior',
-    location: 'תל אביב',
-    experience: '7+ שנים',
-    salary: '28,000-35,000 ₪',
-    rating: 4.9,
-    isVerified: true,
-    isOnline: true,
-    profileImage: null,
-    bio: 'מפתח תוכנה מנוסה עם התמחות בטכנולוגיות מודרניות. בעל ניסיון רב בפיתוח אפליקציות web ומובייל. אוהב לעבוד בצוות ולקחת אחריות על פרויקטים מורכבים.',
-    skills: [
-      'React', 'Node.js', 'TypeScript', 'Python', 'AWS', 'Docker', 
-      'MongoDB', 'PostgreSQL', 'GraphQL', 'Redis', 'Kubernetes', 'Git'
-    ],
-    languages: ['עברית - שפת אם', 'אנגלית - רמה גבוהה', 'ערבית - בסיסי'],
-    education: [
-      {
-        degree: 'תואר ראשון במדעי המחשב',
-        institution: 'אוניברסיטת תל אביב',
-        year: '2016-2020'
-      }
-    ],
-    experience_details: [
-      {
-        title: 'Senior Full Stack Developer',
-        company: 'חברת טכנולוגיה מובילה',
-        period: '2021-עכשיו',
-        description: 'פיתוח ותחזוקה של מערכות web מורכבות, הובלת צוות פיתוח קטן'
-      },
-      {
-        title: 'Full Stack Developer',
-        company: 'סטארט-אפ בתחום הפינטק',
-        period: '2019-2021',
-        description: 'פיתוח מערכת תשלומים מתקדמת, עבודה עם API-ים חיצוניים'
-      }
-    ],
-    preferences: {
-      workType: 'היברידי',
-      availability: 'זמין להתחלה מיידית',
-      remoteWork: true
-    },
-    cvFileName: null
-  });
-
-  const [editForm, setEditForm] = useState({ ...candidate });
+  // Re-resolve when navigating from one profile to another without unmount.
+  useEffect(() => {
+    const state = loadProfileState(localStorage);
+    const resolved = resolveProfile(getCandidateProfile(id), state);
+    setCandidate(resolved);
+    setEditForm(resolved);
+    setIsDeleted(isProfileDeleted(state, id));
+    setIsInterested(false);
+    setCvRequested(false);
+    setCvFile(null);
+  }, [id]);
 
   const handleInterest = () => {
     setIsInterested(!isInterested);
@@ -99,15 +79,28 @@ const ProfilePage = () => {
 
   const handleEditSubmit = (e) => {
     e.preventDefault();
-    setCandidate({ ...editForm });
+    // Keep top-level workType/availability in sync with preferences so
+    // search filters see the edited values. Saved to localStorage (demo,
+    // no backend) so the edit survives a refresh.
+    const updated = {
+      ...editForm,
+      id: candidate.id,
+      workType: editForm.preferences.workType,
+      availability: editForm.preferences.availability,
+    };
+    saveProfileOverride(localStorage, candidate.id, updated);
+    setCandidate(updated);
+    setEditForm(updated);
     setIsEditDialogOpen(false);
-    // Here you would typically make an API call to update the data
   };
 
   const handleDelete = () => {
-    // Here you would typically make an API call to delete the profile
-    console.log('Profile deleted');
-    // Redirect to home or login page
+    // Demo only: the deletion is remembered in localStorage, so the
+    // profile stays deleted after a refresh (no backend to delete from).
+    deleteProfile(localStorage, candidate.id);
+    setCandidate(null);
+    setEditForm(null);
+    setIsDeleted(true);
   };
 
   const handleInputChange = (field, value) => {
@@ -173,12 +166,12 @@ const ProfilePage = () => {
     const file = event.target.files[0];
     if (file && file.type === 'application/pdf') {
       setCvFile(file);
-      setCandidate(prev => ({
-        ...prev,
-        cvFileName: file.name
-      }));
-      // Here you would typically upload the file to your backend
-      console.log('CV uploaded:', file.name);
+      // Only the file name is kept locally (demo, no backend upload), so
+      // it survives a refresh like the rest of the profile edits.
+      const updated = { ...candidate, cvFileName: file.name };
+      saveProfileOverride(localStorage, candidate.id, updated);
+      setCandidate(updated);
+      setEditForm(updated);
     } else {
       alert('אנא בחר קובץ PDF בלבד');
     }
@@ -187,6 +180,28 @@ const ProfilePage = () => {
   const triggerFileUpload = () => {
     fileInputRef.current?.click();
   };
+
+  if (!candidate) {
+    return (
+      <div className="max-w-4xl mx-auto space-y-6 p-4">
+        <Card>
+          <CardContent className="p-6 text-center space-y-4">
+            <h1 className="text-2xl font-bold">
+              {isDeleted ? 'הפרופיל נמחק' : 'המועמד לא נמצא'}
+            </h1>
+            <p className="text-muted-foreground">
+              {isDeleted
+                ? 'הפרופיל הזה נמחק מהמכשיר הזה ולא יופיע עוד בתוצאות החיפוש.'
+                : 'לא קיים מועמד עם המזהה הזה. ייתכן שהקישור שגוי או שהפרופיל הוסר.'}
+            </p>
+            <Button asChild>
+              <Link to={Routes.search}>חזרה לחיפוש מועמדים</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 p-4">
@@ -203,7 +218,7 @@ const ProfilePage = () => {
               </Avatar>
               <div className="flex items-center justify-center mt-2 gap-2 ">
               
-                <GhostModeButton defaultValue="active" onChange={(m)=>console.log(m)} />
+                <GhostModeButton defaultValue="active" />
               </div>
             </div>
             
@@ -240,7 +255,7 @@ const ProfilePage = () => {
               <p className="text-muted-foreground">{candidate.bio}</p>
             </div>
           </div>
-          {id!==user.id ?<div className="flex flex-wrap gap-3 mt-6">
+          <div className="flex flex-wrap gap-3 mt-6">
             <Button 
               onClick={handleInterest}
               variant={isInterested ? "default" : "outline"}
@@ -276,8 +291,9 @@ const ProfilePage = () => {
             <Button variant="ghost" size="icon">
               <Share2 className="h-4 w-4" />
             </Button>
-          </div> :(<>
-            {/* Profile Management Buttons */}
+          </div>
+
+            {/* Profile Management Buttons (local demo edits, see profileStorage) */}
           <div className="flex flex-wrap gap-3 mt-4 pt-4 border-t">
             <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
               <DialogTrigger asChild>
@@ -511,18 +527,18 @@ const ProfilePage = () => {
               style={{ display: 'none' }}
             />
             
-           {/*  <Button variant="outline" onClick={triggerFileUpload} className="flex-1 sm:flex-none">
+            <Button variant="outline" onClick={triggerFileUpload} className="flex-1 sm:flex-none">
               <Upload className="ml-2 h-4 w-4" />
-              העלה קורות חיים
-            </Button> */}
+              {cvFile ? cvFile.name : 'העלה קורות חיים'}
+            </Button>
             
             <AlertDialog>
-             {/*  <AlertDialogTrigger asChild>
+              <AlertDialogTrigger asChild>
                 <Button variant="destructive" className="flex-1 sm:flex-none">
                   <Trash2 className="ml-2 h-4 w-4" />
                   מחק פרופיל
                 </Button>
-              </AlertDialogTrigger> */}
+              </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
                   <AlertDialogTitle>האם אתה בטוח?</AlertDialogTitle>
@@ -538,10 +554,7 @@ const ProfilePage = () => {
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
-          </div> 
-          </>
-
-          )}
+          </div>
         </CardContent>
       </Card>
 
@@ -555,8 +568,8 @@ const ProfilePage = () => {
             </CardHeader>
             <CardContent>
               <div className="flex flex-wrap gap-2">
-                {candidate.skills.map((skill) => (
-                  <Badge key={skill} variant="secondary">
+                {candidate.skills.map((skill, index) => (
+                  <Badge key={index} variant="secondary">
                     {skill}
                   </Badge>
                 ))}

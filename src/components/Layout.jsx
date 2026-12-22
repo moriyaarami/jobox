@@ -1,45 +1,76 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Routes, getRouteProps } from '@/lib/routes';
-import { 
-  Home, 
-  Search, 
-  MessageCircle, 
-  User, 
-  Settings, 
-  Menu,
-  X,
+import {
+  Home,
+  MessageCircle,
+  User,
+  Settings,
   Sun,
   Moon,
-  Building2,
+  Loader2,
   Users
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import HomePage from '@/pages/HomePage';
+
+const NavItem = ({ icon, label, route, isActive, isMobile = false }) => {
+  const Icon = icon;
+
+  return (
+    <Link
+      to={route}
+      {...getRouteProps(route)}
+      className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
+        isActive
+          ? 'bg-primary text-primary-foreground'
+          : 'text-muted-foreground hover:text-foreground hover:bg-accent'
+      } ${isMobile ? 'flex-col gap-1 text-xs' : ''}`}
+    >
+      <Icon className={`${isMobile ? 'h-5 w-5' : 'h-4 w-4'}`} />
+      <span className={isMobile ? 'text-xs' : ''}>{label}</span>
+    </Link>
+  );
+};
 
 const Layout = () => {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(false);
   const location = useLocation();
-  const {user}=useAuth();
+  const { user, loading } = useAuth();
 
-   if(!user){
-  return(
-    <div className="min-h-screen flex flex-col items-center justify-center bg-background px-4 text-center">
-      <HomePage/>
+  // While the stored session is being restored, don't flash the guest
+  // landing page (or the app shell) at a signed-in user refreshing.
+  if (loading) {
+    return (
+      <div
+        className="min-h-screen flex items-center justify-center bg-background"
+        role="status"
+        aria-live="polite"
+      >
+        <div className="text-center space-y-4">
+          <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
+          <p className="text-muted-foreground">טוען...</p>
+        </div>
       </div>
-   
-  );
-}  
+    );
+  }
+
+  // Guests get the routed page itself (e.g. the landing page at "/")
+  // without the app navigation. Private routes are guarded by
+  // ProtectedRoute, which redirects guests to the login page.
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Outlet />
+      </div>
+    );
+  }
 
   // Toggle dark mode
   const toggleDarkMode = () => {
     setIsDarkMode(!isDarkMode);
     document.documentElement.classList.toggle('dark');
   };
-
- 
 
   // Navigation items for job seekers
   const seekerNavItems = [
@@ -54,37 +85,13 @@ const Layout = () => {
     { icon: Home, label: 'דף הבית', route: Routes.home },
     { icon: Users, label: 'חיפוש מועמדים', route: Routes.search },
     { icon: MessageCircle, label: 'הודעות', route: Routes.messages },
-   
-  /*   { icon: Building2, label: 'לוח בקרה', route: Routes.employerDash }, */
     { icon: Settings, label: 'הגדרות', route: Routes.settings }
   ];
 
-  // For now, using seeker nav items as default
-  
-  const navItems = !user ?null : user.type === 'seeker' ? seekerNavItems : employerNavItems;
-
-  const NavItem = ({ icon: Icon, label, route, isMobile = false }) => {
-    const isActive = location.pathname === route;
-
-    return (
-      <Link
-        to={route}
-        {...getRouteProps(route)}
-        className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
-          isActive 
-            ? 'bg-primary text-primary-foreground' 
-            : 'text-muted-foreground hover:text-foreground hover:bg-accent'
-        } ${isMobile ? 'flex-col gap-1 text-xs' : ''}`}
-        onClick={() => isMobile && setIsSidebarOpen(false)}
-      >
-        <Icon className={`${isMobile ? 'h-5 w-5' : 'h-4 w-4'}`} />
-        <span className={isMobile ? 'text-xs' : ''}>{label}</span>
-      </Link>
-    );
-  };
+  const navItems = user.type === 'seeker' ? seekerNavItems : employerNavItems;
 
   return (
-   
+
     <div className="min-h-screen bg-background">
       {/* Desktop Sidebar */}
       <aside className="hidden md:fixed md:inset-y-0 md:right-0 md:z-50 md:w-64 md:flex md:flex-col">
@@ -106,9 +113,12 @@ const Layout = () => {
             <ul role="list" className="flex flex-1 flex-col gap-y-7">
               <li>
                 <ul role="list" className="-mx-2 space-y-1">
-                  {user && navItems.map((item) => (
+                  {navItems.map((item) => (
                     <li key={item.route}>
-                      <NavItem {...item} />
+                      <NavItem
+                        {...item}
+                        isActive={location.pathname === item.route}
+                      />
                     </li>
                   ))}
                 </ul>
@@ -124,13 +134,18 @@ const Layout = () => {
         <div className="px-4 py-6 md:px-6 md:py-8">
           <Outlet />
         </div>
-      </main> 
+      </main>
 
       {/* Mobile Bottom Navigation */}
       <div className="fixed bottom-0 left-0 right-0 z-40 bg-card border-t md:hidden">
         <nav className="flex justify-around py-2">
-          {user&&navItems.slice(0, 5).map((item) => (
-            <NavItem key={item.route} {...item} isMobile />
+          {navItems.slice(0, 5).map((item) => (
+            <NavItem
+              key={item.route}
+              {...item}
+              isMobile
+              isActive={location.pathname === item.route}
+            />
           ))}
         </nav>
       </div>
@@ -142,4 +157,3 @@ const Layout = () => {
 };
 
 export default Layout;
-

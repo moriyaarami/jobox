@@ -149,7 +149,7 @@ const AdminPage = () => {
     );
   };
 
-  const StatCard = ({ title, value, icon: Icon, trend, color = 'blue' }) => (
+  const StatCard = ({ title, value, trend, color = 'blue' }) => (
     <Card>
       <CardContent className="p-6">
         <div className="flex items-center justify-between">

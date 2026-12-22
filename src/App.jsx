@@ -1,6 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { lazy } from 'react';
-import { useAuth } from './contexts/AuthContext';
 
 import { SearchProvider } from './contexts/SearchContext';
 import { PaymentProvider } from './contexts/PaymentContext';
@@ -23,22 +22,11 @@ const SignupPage = lazy(() => import('./pages/SignupPage'));
 const SearchPage = lazy(() => import('./pages/SearchPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const ChatPage = lazy(() => import('./pages/ChatPage'));
-const BillingPage = lazy(() => import('./pages/BillingPage'));
-const AdminPage = lazy(() => import('./pages/AdminPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
-const DashboardPage = lazy(() => import('./pages/DashBoardPage'));
 const ProfilePageEmployer = lazy(() => import('./pages/ProfilePageEmployer'));
 const OnBoardingPage = lazy(() => import('./pages/OnBoarding'));
 const OnboardingWizard = lazy(() => import('./pages/OnboardingWizard'));
 const TermsPage = lazy(() => import('./pages/TermsPage'));
-
-// Placeholder components for routes that aren't implemented yet
-const PlaceholderPage = ({ title }) => (
-  <div className="text-center space-y-4">
-    <h1 className="text-3xl font-bold">{title}</h1>
-    <p className="text-muted-foreground">עמוד זה בפיתוח</p>
-  </div>
-);
 
 function App() {
 
@@ -51,20 +39,20 @@ function App() {
               <Toaster position="top-right" />
               <Router>
                 <Routes>
-                  {/* Routes without layout (login, signup) */}
+                  {/* Routes without layout (login, signup) — guests only */}
                   <Route path={AppRoutes.login} element={
-                    <LazyWrapper>
-                      <ProtectedRoute redirectTo={AppRoutes.home} condition={(isAuth) => isAuth === true}>
+                    <ProtectedRoute guestOnly redirectTo={AppRoutes.home}>
+                      <LazyWrapper>
                         <LoginPage />
-                      </ProtectedRoute>
-                    </LazyWrapper>
+                      </LazyWrapper>
+                    </ProtectedRoute>
                   } />
                   <Route path={AppRoutes.signup} element={
-                    <LazyWrapper>
-                      <ProtectedRoute redirectTo={AppRoutes.home} condition={(isAuth) => isAuth === true}>
+                    <ProtectedRoute guestOnly redirectTo={AppRoutes.home}>
+                      <LazyWrapper>
                         <SignupPage />
-                      </ProtectedRoute>
-                    </LazyWrapper>
+                      </LazyWrapper>
+                    </ProtectedRoute>
                   } />
                   <Route path={AppRoutes.onboarding} element={
                     <LazyWrapper>
@@ -90,47 +78,41 @@ function App() {
                         <HomePage />
                       </LazyWrapper>
                     } />
-                    <Route path={AppRoutes.search} element={
-                      <LazyWrapper>
-                        <SearchPage />
-                      </LazyWrapper>
-                    } />
 
-                    {/*   <Route path={AppRoutes.onboarding} element={<PlaceholderPage title="הכנה לשימוש" />} /> */}
-                    {/*   <Route path={AppRoutes.seekerDash} element={<ProfilePage/>} /> */}
-                    {/* <Route path={AppRoutes.employerDash} element={<PlaceholderPage title="לוח בקרה - מעסיק" />} /> */}
+                    {/* Private routes — guests are redirected to login */}
+                    <Route path={AppRoutes.search} element={
+                      <ProtectedRoute>
+                        <LazyWrapper>
+                          <SearchPage />
+                        </LazyWrapper>
+                      </ProtectedRoute>
+                    } />
                     <Route path='/employer/profile/:id' element={
-                      <LazyWrapper>
-                        <ProfilePageEmployer />
-                      </LazyWrapper>
+                      <ProtectedRoute>
+                        <LazyWrapper>
+                          <ProfilePageEmployer />
+                        </LazyWrapper>
+                      </ProtectedRoute>
                     } />
                     <Route path="/profile/:id" element={
-                      <LazyWrapper>
-                        <ProfilePage />
-                      </LazyWrapper>
+                      <ProtectedRoute>
+                        <LazyWrapper>
+                          <ProfilePage />
+                        </LazyWrapper>
+                      </ProtectedRoute>
                     } />
-
                     <Route path={AppRoutes.messages} element={
-                      <LazyWrapper>
-                        <ChatPage />
-                      </LazyWrapper>
+                      <ProtectedRoute>
+                        <LazyWrapper>
+                          <ChatPage />
+                        </LazyWrapper>
+                      </ProtectedRoute>
                     } />
-                    {/* <Route path={AppRoutes.billing} element={
-                        <LazyWrapper>
-                          <BillingPage />
-                        </LazyWrapper>
-                      } />
-                      <Route path={AppRoutes.admin} element={
-                        <LazyWrapper>
-                          <AdminPage />
-                        </LazyWrapper>
-                      } /> */}
-                    {/* <Route path={AppRoutes.ads} element={<PlaceholderPage title="ניהול פרסומות" />} /> */}
-                    <Route path={AppRoutes.settings} element={<SettingPage />} />
-                    {/*   <Route path={AppRoutes.support} element={<PlaceholderPage title="תמיכה" />} />
-                      <Route path={AppRoutes.termsSeekers} element={<PlaceholderPage title="תנאי שימוש - מחפשי עבודה" />} />
-                      <Route path={AppRoutes.termsEmployers} element={<PlaceholderPage title="תנאי שימוש - מעסיקים" />} />
-                      <Route path={AppRoutes.privacy} element={<PlaceholderPage title="מדיניות פרטיות" />} /> */}
+                    <Route path={AppRoutes.settings} element={
+                      <ProtectedRoute>
+                        <SettingPage />
+                      </ProtectedRoute>
+                    } />
                     <Route path={AppRoutes.notFound} element={
                       <LazyWrapper>
                         <NotFoundPage />

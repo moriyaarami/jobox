@@ -4,192 +4,117 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { 
-  Send, 
-  Paperclip, 
-  MoreVertical, 
-  Phone, 
-  Video,
+import {
+  Send,
+  Paperclip,
   Search,
-  Archive,
   Flag,
-  Ban,
-  Smile
+  Ban
 } from 'lucide-react';
 import chatIllustration from '@/assets/chat-illustration.png';
+import { addMessage, loadChats, markChatAsRead } from '@/lib/chatStorage';
+
+// Stable empty list so the scroll effect below doesn't re-run on
+// every render while no chat is selected.
+const NO_MESSAGES = [];
+
+const ChatListItem = ({ chat, isSelected, onSelect }) => (
+  <div
+    className={`p-4 cursor-pointer hover:bg-accent transition-colors ${
+      isSelected ? 'bg-accent' : ''
+    }`}
+    onClick={() => onSelect(chat)}
+  >
+    <div className="flex items-center gap-3">
+      <div className="relative">
+        <Avatar>
+          <AvatarImage src={chat.avatar} />
+          <AvatarFallback>
+            {chat.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
+          </AvatarFallback>
+        </Avatar>
+        {chat.isOnline && (
+          <div className="absolute -bottom-1 -left-1 w-4 h-4 bg-green-500 border-2 border-background rounded-full"></div>
+        )}
+      </div>
+
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center justify-between">
+          <h4 className="font-medium truncate">{chat.name}</h4>
+          <span className="text-xs text-muted-foreground">{chat.timestamp}</span>
+        </div>
+        <div className="flex items-center justify-between mt-1">
+          <p className="text-sm text-muted-foreground truncate">{chat.lastMessage}</p>
+          {chat.unread > 0 && (
+            <Badge variant="default" className="text-xs">
+              {chat.unread}
+            </Badge>
+          )}
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const MessageBubble = ({ message }) => (
+  <div className={`flex ${message.sender === 'me' ? 'justify-start' : 'justify-end'} mb-4`}>
+    <div
+      className={`max-w-[70%] p-3 rounded-lg ${
+        message.sender === 'me'
+          ? 'bg-primary text-primary-foreground'
+          : 'bg-muted'
+      }`}
+    >
+      <p className="text-sm">{message.content}</p>
+      <p className={`text-xs mt-1 ${
+        message.sender === 'me'
+          ? 'text-primary-foreground/70'
+          : 'text-muted-foreground'
+      }`}>
+        {message.timestamp}
+      </p>
+    </div>
+  </div>
+);
 
 const ChatPage = () => {
   const [message, setMessage] = useState('');
-  const [selectedChat, setSelectedChat] = useState(null);
+  const [selectedChatId, setSelectedChatId] = useState(null);
+  // Conversations (with per-chat message history) are persisted in
+  // localStorage — see src/lib/chatStorage.js. This is a local demo:
+  // there is no backend sending or receiving messages yet.
+  const [chats, setChats] = useState(() => loadChats(localStorage));
   const messagesEndRef = useRef(null);
 
-  // Mock chat data
-  const chats = [
-    {
-      id: 1,
-      name: 'מעסיק א׳ - חברת טכנולוגיה',
-      lastMessage: 'מעוניינים לקבוע ראיון טלפוני',
-      timestamp: '10:30',
-      unread: 2,
-      isOnline: true,
-      avatar: null,
-      type: 'employer'
-    },
-    {
-      id: 2,
-      name: 'מעסיק ב׳ - סטארט-אפ',
-      lastMessage: 'תודה על השליחה של הקורות חיים',
-      timestamp: 'אתמול',
-      unread: 0,
-      isOnline: false,
-      avatar: null,
-      type: 'employer'
-    },
-    {
-      id: 3,
-      name: 'מועמד ג׳',
-      lastMessage: 'מתי נוכל לדבר?',
-      timestamp: '15:45',
-      unread: 1,
-      isOnline: true,
-      avatar: null,
-      type: 'candidate'
-    }
-  ];
+  const selectedChat = chats.find((chat) => chat.id === selectedChatId) || null;
+  const messages = selectedChat ? selectedChat.messages : NO_MESSAGES;
 
-  const messages = selectedChat ? [
-    {
-      id: 1,
-      sender: 'other',
-      content: 'שלום! ראיתי את הפרופיל שלך ואני מעוניין לדבר איתך על תפקיד בחברה שלנו',
-      timestamp: '09:30',
-      type: 'text'
-    },
-    {
-      id: 2,
-      sender: 'me',
-      content: 'שלום! אשמח לשמוע פרטים נוספים על התפקיד',
-      timestamp: '09:35',
-      type: 'text'
-    },
-    {
-      id: 3,
-      sender: 'other',
-      content: 'מדובר על תפקיד Senior Full Stack Developer בצוות של 8 מפתחים. העבודה היברידית - 3 ימים במשרד ו-2 מהבית',
-      timestamp: '09:40',
-      type: 'text'
-    },
-    {
-      id: 4,
-      sender: 'me',
-      content: 'נשמע מעניין! מה הטכנולוגיות שאתם עובדים איתן?',
-      timestamp: '09:42',
-      type: 'text'
-    },
-    {
-      id: 5,
-      sender: 'other',
-      content: 'אנחנו עובדים עם React, Node.js, TypeScript, AWS ו-MongoDB. בדיוק הטכנולוגיות שראיתי שיש לך ניסיון איתן',
-      timestamp: '09:45',
-      type: 'text'
-    },
-    {
-      id: 6,
-      sender: 'me',
-      content: 'מושלם! אני אשמח לקבוע ראיון',
-      timestamp: '09:47',
-      type: 'text'
-    },
-    {
-      id: 7,
-      sender: 'other',
-      content: 'מעולה! מעוניינים לקבוע ראיון טלפוני השבוע?',
-      timestamp: '10:30',
-      type: 'text'
-    }
-  ] : [];
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
+  // Scroll to the latest message when switching chats or when a new
+  // message arrives — not on every render (e.g. while typing).
   useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [selectedChatId, messages]);
+
+  const handleSelectChat = (chat) => {
+    setSelectedChatId(chat.id);
+    if (chat.unread > 0) {
+      setChats(markChatAsRead(localStorage, chat.id));
+    }
+  };
 
   const handleSendMessage = () => {
     if (message.trim() && selectedChat) {
-      // TODO: Implement send message logic
-      console.log('Sending message:', message);
+      setChats(addMessage(localStorage, selectedChat.id, message));
       setMessage('');
     }
   };
 
-  const handleKeyPress = (e) => {
+  const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSendMessage();
     }
   };
-
-  const ChatListItem = ({ chat }) => (
-    <div
-      className={`p-4 cursor-pointer hover:bg-accent transition-colors ${
-        selectedChat?.id === chat.id ? 'bg-accent' : ''
-      }`}
-      onClick={() => setSelectedChat(chat)}
-    >
-      <div className="flex items-center gap-3">
-        <div className="relative">
-          <Avatar>
-            <AvatarImage src={chat.avatar} />
-            <AvatarFallback>
-              {chat.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
-            </AvatarFallback>
-          </Avatar>
-          {chat.isOnline && (
-            <div className="absolute -bottom-1 -left-1 w-4 h-4 bg-green-500 border-2 border-background rounded-full"></div>
-          )}
-        </div>
-        
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between">
-            <h4 className="font-medium truncate">{chat.name}</h4>
-            <span className="text-xs text-muted-foreground">{chat.timestamp}</span>
-          </div>
-          <div className="flex items-center justify-between mt-1">
-            <p className="text-sm text-muted-foreground truncate">{chat.lastMessage}</p>
-            {chat.unread > 0 && (
-              <Badge variant="default" className="text-xs">
-                {chat.unread}
-              </Badge>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-
-  const MessageBubble = ({ message }) => (
-    <div className={`flex ${message.sender === 'me' ? 'justify-start' : 'justify-end'} mb-4`}>
-      <div
-        className={`max-w-[70%] p-3 rounded-lg ${
-          message.sender === 'me'
-            ? 'bg-primary text-primary-foreground'
-            : 'bg-muted'
-        }`}
-      >
-        <p className="text-sm">{message.content}</p>
-        <p className={`text-xs mt-1 ${
-          message.sender === 'me' 
-            ? 'text-primary-foreground/70' 
-            : 'text-muted-foreground'
-        }`}>
-          {message.timestamp}
-        </p>
-      </div>
-    </div>
-  );
 
   return (
     <div className="h-[calc(100vh-8rem)] flex gap-4">
@@ -210,7 +135,12 @@ const ChatPage = () => {
         <CardContent className="flex-1 p-0 overflow-y-auto">
           <div className="divide-y">
             {chats.map((chat) => (
-              <ChatListItem key={chat.id} chat={chat} />
+              <ChatListItem
+                key={chat.id}
+                chat={chat}
+                isSelected={selectedChatId === chat.id}
+                onSelect={handleSelectChat}
+              />
             ))}
           </div>
         </CardContent>
@@ -237,18 +167,6 @@ const ChatPage = () => {
                     </p>
                   </div>
                 </div>
-                
-               {/*  <div className="flex items-center gap-2">
-                  <Button variant="ghost" size="icon">
-                    <Phone className="h-4 w-4" />
-                  </Button>
-                  <Button variant="ghost" size="icon">
-                    <Video className="h-4 w-4" />
-                  </Button>
-                  <Button variant="ghost" size="icon">
-                    <MoreVertical className="h-4 w-4" />
-                  </Button>
-                </div> */}
               </div>
             </CardHeader>
 
@@ -268,13 +186,10 @@ const ChatPage = () => {
                 <Button variant="ghost" size="icon">
                   <Paperclip className="h-4 w-4" />
                 </Button>
-               {/*  <Button variant="ghost" size="icon">
-                  <Smile className="h-4 w-4" />
-                </Button> */}
                 <Input
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  onKeyPress={handleKeyPress}
+                  onKeyDown={handleKeyDown}
                   placeholder="הקלד הודעה..."
                   className="flex-1"
                 />
@@ -282,13 +197,9 @@ const ChatPage = () => {
                   <Send className="h-4 w-4" />
                 </Button>
               </div>
-              
+
               {/* Quick Actions */}
               <div className="flex gap-2 mt-2">
-                {/* <Button variant="ghost" size="sm">
-                  <Archive className="ml-1 h-3 w-3" />
-                  ארכב
-                </Button> */}
                 <Button variant="ghost" size="sm">
                   <Flag className="ml-1 h-3 w-3" />
                   דווח
@@ -304,9 +215,9 @@ const ChatPage = () => {
           /* Empty State */
           <div className="flex-1 flex items-center justify-center">
             <div className="text-center space-y-4">
-              <img 
-                src={chatIllustration} 
-                alt="התחל שיחה" 
+              <img
+                src={chatIllustration}
+                alt="התחל שיחה"
                 className="mx-auto w-48 h-48 object-contain opacity-50"
               />
               <h3 className="text-lg font-semibold">בחר שיחה להתחלה</h3>
@@ -322,4 +233,3 @@ const ChatPage = () => {
 };
 
 export default ChatPage;
-

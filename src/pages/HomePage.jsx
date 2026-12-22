@@ -2,9 +2,6 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Routes, getRouteProps } from '@/lib/routes';
 import { Search, Users, MessageCircle, Shield, Zap, Globe } from 'lucide-react';
-import heroImage from '@/assets/hero-image.png';
-import jobSeekerIllustration from '@/assets/job-seeker-illustration.png';
-import employerIllustration from '@/assets/employer-illustration.png';
 import successIllustration from '@/assets/success-illustration.png';
 import { GetLogInStatus, SetLogInStorage } from '@/LocalStorage/logInStorage';
 import { useAuth } from '@/contexts/AuthContext';
@@ -127,7 +124,7 @@ const HomePage = () => {
             למד עוד על הפלטפורמה שלנו ואיך היא עובדת
           </p>
           <Button variant="outline" asChild>
-            <Link to="/info">מידע נוסף</Link>
+            <Link to={Routes.terms}>מידע נוסף</Link>
           </Button>
         </section>
       </div>

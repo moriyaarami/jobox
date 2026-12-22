@@ -2,7 +2,6 @@
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { motion } from 'framer-motion'
 import {
   Users,
   MessageCircle,
@@ -16,15 +15,6 @@ import {
   Quote
 } from 'lucide-react'
 
-// Import generated assets
-import heroIllustration from '@/assets/jobox_hero_illustration.png'
-import valueIcon1 from '@/assets/jobox_value_prop_icon1.png'
-import valueIcon2 from '@/assets/jobox_value_prop_icon2.png'
-import valueIcon3 from '@/assets/jobox_value_prop_icon3.png'
-import valueIcon4 from '@/assets/jobox_value_prop_icon4.png'
-import jobSeekerProcess from '@/assets/jobox_job_seeker_process.png'
-import employerProcess from '@/assets/jobox_employer_process.png'
-import successIllustration from '@/assets/jobox_success_illustration.png'
 import { getRouteProps, Routes } from '@/lib/routes'
 import { Link } from 'react-router-dom'
 import { Sparkles } from 'lucide-react'

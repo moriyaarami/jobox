@@ -1,6 +1,5 @@
 import React, { useId, useState } from "react";
 import { Ghost, Eye, Shield } from "lucide-react";
-import { motion } from "framer-motion";
 
 function cn(...classes) {
   return classes.filter(Boolean).join(" ");

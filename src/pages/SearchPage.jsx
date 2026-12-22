@@ -9,7 +9,97 @@ import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Search, MapPin, DollarSign, Clock, Star, Loader2, CheckCircle, Eye } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import ProfilePage from './ProfilePage';
+import {
+  AVAILABILITY_OPTIONS,
+  EMPTY_FILTERS,
+  SALARY_FILTER_OPTIONS,
+} from '@/lib/searchFilters';
+
+const CandidateCard = ({ candidate }) => (
+  <Card className="hover:shadow-lg transition-shadow">
+    <CardHeader className="pb-3">
+      <div className="flex items-start justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-teal-500 rounded-full flex items-center justify-center text-white font-bold">
+            {candidate.name.charAt(0)}
+          </div>
+          <div>
+            <CardTitle className="text-lg">{candidate.name}</CardTitle>
+            <p className="text-muted-foreground">{candidate.title}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          {candidate.isVerified && (
+            <CheckCircle className="h-5 w-5 text-green-500" />
+          )}
+          {candidate.isOnline && (
+            <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+          )}
+        </div>
+      </div>
+    </CardHeader>
+
+    <CardContent className="space-y-4">
+      <div className="flex items-center gap-4 text-sm text-muted-foreground">
+        <div className="flex items-center gap-1">
+          <MapPin className="h-4 w-4" />
+          {candidate.location}
+        </div>
+        <div className="flex items-center gap-1">
+          <Clock className="h-4 w-4" />
+          {candidate.experience}
+        </div>
+        <div className="flex items-center gap-1">
+          <DollarSign className="h-4 w-4" />
+          {candidate.salary}
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+        <span className="font-medium">{candidate.rating}</span>
+        <span className="text-sm text-muted-foreground">
+          • {candidate.workType} • {candidate.availability}
+        </span>
+      </div>
+
+      <p className="text-sm text-muted-foreground">{candidate.bio}</p>
+
+      <div className="flex flex-wrap gap-2">
+        {candidate.skills.slice(0, 4).map((skill, index) => (
+          <Badge key={index} variant="secondary" className="text-xs">
+            {skill}
+          </Badge>
+        ))}
+        {candidate.skills.length > 4 && (
+          <Badge variant="outline" className="text-xs">
+            +{candidate.skills.length - 4}
+          </Badge>
+        )}
+      </div>
+
+      <div className="flex gap-2 pt-2">
+        <Button size="sm" className="flex-1">
+          שלח בקשת עניין
+        </Button>
+        <Button size="sm" variant="outline" className="flex-1" asChild>
+          <Link to={`/profile/${candidate.id}`}>
+            <Eye className="h-4 w-4 ml-1" />
+            צפה בפרופיל
+          </Link>
+        </Button>
+      </div>
+
+      {candidate.matchScore && (
+        <div className="text-center">
+          <Badge variant="outline" className="text-green-600 border-green-600">
+            התאמה: {candidate.matchScore}%
+          </Badge>
+        </div>
+      )}
+    </CardContent>
+  </Card>
+);
 
 const SearchPage = () => {
   const { 
@@ -26,8 +116,9 @@ const SearchPage = () => {
   const [localFilters, setLocalFilters] = useState(filters);
 
   useEffect(() => {
-    // Load initial results
+    // Load initial results (mount only; later searches go through the form)
     searchCandidates();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleSearch = async () => {
@@ -36,109 +127,14 @@ const SearchPage = () => {
   };
 
   const handleClearFilters = () => {
-    const emptyFilters = {
-      keywords: '',
-      location: '',
-      experience: '',
-      salary: '',
-      skills: [],
-      workType: '',
-      availability: ''
-    };
-    setLocalFilters(emptyFilters);
-    updateFilters(emptyFilters);
+    // clearFilters() also restores the full candidate list as results.
+    setLocalFilters(EMPTY_FILTERS);
     clearFilters();
   };
 
   const handleFilterChange = (key, value) => {
     setLocalFilters(prev => ({ ...prev, [key]: value }));
   };
-
-  const CandidateCard = ({ candidate }) => (
-    <Card className="hover:shadow-lg transition-shadow">
-      <CardHeader className="pb-3">
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-teal-500 rounded-full flex items-center justify-center text-white font-bold">
-              {candidate.name.charAt(0)}
-            </div>
-            <div>
-              <CardTitle className="text-lg">{candidate.name}</CardTitle>
-              <p className="text-muted-foreground">{candidate.title}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            {candidate.isVerified && (
-              <CheckCircle className="h-5 w-5 text-green-500" />
-            )}
-            {candidate.isOnline && (
-              <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-            )}
-          </div>
-        </div>
-      </CardHeader>
-      
-      <CardContent className="space-y-4">
-        <div className="flex items-center gap-4 text-sm text-muted-foreground">
-          <div className="flex items-center gap-1">
-            <MapPin className="h-4 w-4" />
-            {candidate.location}
-          </div>
-          <div className="flex items-center gap-1">
-            <Clock className="h-4 w-4" />
-            {candidate.experience}
-          </div>
-          <div className="flex items-center gap-1">
-            <DollarSign className="h-4 w-4" />
-            {candidate.salary}
-          </div>
-        </div>
-        
-        <div className="flex items-center gap-2">
-          <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-          <span className="font-medium">{candidate.rating}</span>
-          <span className="text-sm text-muted-foreground">
-            • {candidate.workType} • {candidate.availability}
-          </span>
-        </div>
-        
-        <p className="text-sm text-muted-foreground">{candidate.bio}</p>
-        
-        <div className="flex flex-wrap gap-2">
-          {candidate.skills.slice(0, 4).map((skill, index) => (
-            <Badge key={index} variant="secondary" className="text-xs">
-              {skill}
-            </Badge>
-          ))}
-          {candidate.skills.length > 4 && (
-            <Badge variant="outline" className="text-xs">
-              +{candidate.skills.length - 4}
-            </Badge>
-          )}
-        </div>
-        
-        <div className="flex gap-2 pt-2">
-          <Button size="sm" className="flex-1">
-            שלח בקשת עניין
-          </Button>
-          <Button size="sm" variant="outline" className="flex-1">
-            <Eye className="h-4 w-4 ml-1" />
-            <Link to={`/profile/${candidate.id}`} element={<ProfilePage />}>
-              צפה בפרופיל
-            </Link>
-          </Button>
-        </div>
-        
-        {candidate.matchScore && (
-          <div className="text-center">
-            <Badge variant="outline" className="text-green-600 border-green-600">
-              התאמה: {candidate.matchScore}%
-            </Badge>
-          </div>
-        )}
-      </CardContent>
-    </Card>
-  );
 
   return (
     <div className="container mx-auto p-6 space-y-6">
@@ -152,7 +148,7 @@ const SearchPage = () => {
       {/* Search Filters */}
       <Card>
         <CardContent className="p-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <div className="space-y-2">
               <Label htmlFor="keywords">חיפוש חופשי</Label>
               <Input
@@ -214,6 +210,44 @@ const SearchPage = () => {
                   <SelectItem value="במשרד">במשרד</SelectItem>
                   <SelectItem value="מרחוק">מרחוק</SelectItem>
                   <SelectItem value="היברידי">היברידי</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label>שכר מבוקש</Label>
+              <Select
+                value={localFilters.salary}
+                onValueChange={(value) => handleFilterChange('salary', value)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="טווח שכר" />
+                </SelectTrigger>
+                <SelectContent>
+                  {SALARY_FILTER_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label>זמינות</Label>
+              <Select
+                value={localFilters.availability}
+                onValueChange={(value) => handleFilterChange('availability', value)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="זמינות להתחלה" />
+                </SelectTrigger>
+                <SelectContent>
+                  {AVAILABILITY_OPTIONS.map((option) => (
+                    <SelectItem key={option} value={option}>
+                      {option}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>

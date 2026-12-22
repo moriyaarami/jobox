@@ -1,17 +1,15 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Routes, getRouteProps } from '@/lib/routes';
+import { Routes } from '@/lib/routes';
 import { Mail, Lock, Eye, EyeOff, User, Building2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Card } from '@/components/ui/card';
 import { Sparkles } from 'lucide-react';
 import { ArrowRight } from 'lucide-react';
-import { useEffect } from 'react';
 
 const SignupPage = () => {
   const location = useLocation();
