@@ -63,6 +63,7 @@ export function registerUser(storage, userData) {
   const type = normalizeUserType(safe.type || safe.userType);
   const newUser = {
     id: Date.now().toString(),
+    createdAt: new Date().toISOString(),
     email,
     name: safe.name || safe.fullName || '',
     type,

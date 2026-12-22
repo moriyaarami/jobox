@@ -37,21 +37,30 @@ import {
   saveProfileOverride,
 } from '@/lib/profileStorage';
 import { Routes } from '@/lib/routes';
+import { useAuth } from '@/contexts/AuthContext';
+import { buildOwnProfile, isOwnProfile, ownProfileToAccountPatch } from '@/lib/ownProfile';
 
 const ProfilePage = () => {
   const { id } = useParams();
+  const { user, updateProfile } = useAuth();
+  // /profile/<own id> shows the signed-in user's account profile;
+  // other ids are the mock candidates from search.
+  const isOwn = isOwnProfile(user, id);
   const [isInterested, setIsInterested] = useState(false);
   const [cvRequested, setCvRequested] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [cvFile, setCvFile] = useState(null);
   const fileInputRef = useRef(null);
 
-  // The candidate comes from the shared mock data (src/lib/candidates.js),
-  // with local edits/deletion layered on top (src/lib/profileStorage.js).
-  // null candidate = unknown id or a locally deleted profile.
-  const [candidate, setCandidate] = useState(() =>
-    resolveProfile(getCandidateProfile(id), loadProfileState(localStorage)),
-  );
+  // Mock candidates come from src/lib/candidates.js with local
+  // edits/deletion layered on top (src/lib/profileStorage.js). The own
+  // profile comes from the account (src/lib/ownProfile.js) instead, so a
+  // registered user is not "not found". null = unknown/deleted id.
+  const resolveForId = () =>
+    isOwn
+      ? buildOwnProfile(user)
+      : resolveProfile(getCandidateProfile(id), loadProfileState(localStorage));
+  const [candidate, setCandidate] = useState(resolveForId);
   const [editForm, setEditForm] = useState(() => candidate);
   const [isDeleted, setIsDeleted] = useState(() =>
     isProfileDeleted(loadProfileState(localStorage), id),
@@ -60,14 +69,17 @@ const ProfilePage = () => {
   // Re-resolve when navigating from one profile to another without unmount.
   useEffect(() => {
     const state = loadProfileState(localStorage);
-    const resolved = resolveProfile(getCandidateProfile(id), state);
+    const resolved = isOwn
+      ? buildOwnProfile(user)
+      : resolveProfile(getCandidateProfile(id), state);
     setCandidate(resolved);
     setEditForm(resolved);
-    setIsDeleted(isProfileDeleted(state, id));
+    setIsDeleted(!isOwn && isProfileDeleted(state, id));
     setIsInterested(false);
     setCvRequested(false);
     setCvFile(null);
-  }, [id]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, isOwn]);
 
   const handleInterest = () => {
     setIsInterested(!isInterested);
@@ -77,7 +89,7 @@ const ProfilePage = () => {
     setCvRequested(true);
   };
 
-  const handleEditSubmit = (e) => {
+  const handleEditSubmit = async (e) => {
     e.preventDefault();
     // Keep top-level workType/availability in sync with preferences so
     // search filters see the edited values. Saved to localStorage (demo,
@@ -88,7 +100,13 @@ const ProfilePage = () => {
       workType: editForm.preferences.workType,
       availability: editForm.preferences.availability,
     };
-    saveProfileOverride(localStorage, candidate.id, updated);
+    if (isOwn) {
+      // Own edits persist on the account (registry + session), so they
+      // survive logout/login — not just as a local mock override.
+      await updateProfile(ownProfileToAccountPatch(updated, user));
+    } else {
+      saveProfileOverride(localStorage, candidate.id, updated);
+    }
     setCandidate(updated);
     setEditForm(updated);
     setIsEditDialogOpen(false);
@@ -169,7 +187,11 @@ const ProfilePage = () => {
       // Only the file name is kept locally (demo, no backend upload), so
       // it survives a refresh like the rest of the profile edits.
       const updated = { ...candidate, cvFileName: file.name };
-      saveProfileOverride(localStorage, candidate.id, updated);
+      if (isOwn) {
+        updateProfile(ownProfileToAccountPatch(updated, user));
+      } else {
+        saveProfileOverride(localStorage, candidate.id, updated);
+      }
       setCandidate(updated);
       setEditForm(updated);
     } else {
@@ -213,7 +235,7 @@ const ProfilePage = () => {
               <Avatar className="w-24 h-24">
                 <AvatarImage src={candidate.profileImage} />
                 <AvatarFallback className="text-2xl">
-                  {candidate.name.split(' ').map(n => n[0]).join('')}
+                  {(candidate.name || '?').split(' ').map(n => n[0]).join('')}
                 </AvatarFallback>
               </Avatar>
               <div className="flex items-center justify-center mt-2 gap-2 ">
@@ -229,6 +251,7 @@ const ProfilePage = () => {
                   {candidate.isVerified && (
                     <Verified className="h-5 w-5 text-blue-500" />
                   )}
+                  {isOwn && <Badge variant="secondary">הפרופיל שלי</Badge>}
                 </div>
                 <p className="text-lg text-muted-foreground">{candidate.title}</p>
               </div>
@@ -255,8 +278,9 @@ const ProfilePage = () => {
               <p className="text-muted-foreground">{candidate.bio}</p>
             </div>
           </div>
+          {!isOwn && (
           <div className="flex flex-wrap gap-3 mt-6">
-            <Button 
+            <Button
               onClick={handleInterest}
               variant={isInterested ? "default" : "outline"}
               className="flex-1 sm:flex-none"
@@ -292,6 +316,7 @@ const ProfilePage = () => {
               <Share2 className="h-4 w-4" />
             </Button>
           </div>
+          )}
 
             {/* Profile Management Buttons (local demo edits, see profileStorage) */}
           <div className="flex flex-wrap gap-3 mt-4 pt-4 border-t">
@@ -323,7 +348,6 @@ const ProfilePage = () => {
                         id="title"
                         value={editForm.title}
                         onChange={(e) => handleInputChange('title', e.target.value)}
-                        required
                       />
                     </div>
                     <div>
@@ -332,7 +356,6 @@ const ProfilePage = () => {
                         id="location"
                         value={editForm.location}
                         onChange={(e) => handleInputChange('location', e.target.value)}
-                        required
                       />
                     </div>
                     <div>
@@ -341,7 +364,6 @@ const ProfilePage = () => {
                         id="experience"
                         value={editForm.experience}
                         onChange={(e) => handleInputChange('experience', e.target.value)}
-                        required
                       />
                     </div>
                     <div>
@@ -350,7 +372,6 @@ const ProfilePage = () => {
                         id="salary"
                         value={editForm.salary}
                         onChange={(e) => handleInputChange('salary', e.target.value)}
-                        required
                       />
                     </div>
                   </div>
@@ -362,7 +383,6 @@ const ProfilePage = () => {
                       value={editForm.bio}
                       onChange={(e) => handleInputChange('bio', e.target.value)}
                       rows={3}
-                      required
                     />
                   </div>
                   
@@ -532,6 +552,7 @@ const ProfilePage = () => {
               {cvFile ? cvFile.name : 'העלה קורות חיים'}
             </Button>
             
+            {!isOwn && (
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="destructive" className="flex-1 sm:flex-none">
@@ -554,6 +575,7 @@ const ProfilePage = () => {
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
+            )}
           </div>
         </CardContent>
       </Card>

@@ -56,7 +56,7 @@ function LandedPage() {
               <a href="#testimonials" className="nav-link text-muted-foreground hover:text-foreground transition-colors font-medium">
                 המלצות
               </a>
-              <Button className="nav-button-link text-[#6B7280] bg-transparent hover:text-foreground border-transparent hover:border-border transition-colors mx-2">
+              <Button asChild className="nav-button-link text-[#6B7280] bg-transparent hover:text-foreground border-transparent hover:border-border transition-colors mx-2">
                 <Link to={Routes.login}>
                   כניסה למערכת
                 </Link>
@@ -106,7 +106,7 @@ function LandedPage() {
                   transition={{ delay: 0.5 }}
                   className="hero-ctas flex flex-col sm:flex-row gap-4 mb-8"
                 >
-                  <Button
+                  <Button asChild
                     size="lg"
                     className="primary-cta btn-primary font-medium text-lg px-8 py-4"
                   >
@@ -114,7 +114,7 @@ function LandedPage() {
                       אני מחפש עבודה
                     </Link>
                   </Button>
-                  <Button
+                  <Button asChild
                     size="lg"
                     className="secondary-cta btn-secondary font-medium text-lg px-8 py-4 bg-[rgba(8,217,214,1)] text-[rgba(0,0,0,1)]"
                   >
@@ -528,7 +528,7 @@ function LandedPage() {
             <p className="lead opacity-90 mb-8">
               הצטרף לאלפי מחפשי עבודה שכבר מצאו את המשרה הבאה שלהם
             </p>
-            <Button
+            <Button asChild
               size="lg"
               className="bg-white text-jobox-pink hover:bg-gray-100 font-medium text-lg px-8 py-4"
             >
