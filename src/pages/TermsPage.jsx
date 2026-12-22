@@ -4,6 +4,7 @@ import { Card } from '../components/ui/card';
 import { ArrowRight, Shield, FileText, Users, Scale } from 'lucide-react';
 import { Routes } from '@/lib/routes';
 import { useNavigate } from "react-router-dom";
+import { motion } from 'framer-motion';
 
 export default function TermsPage() {
     console.log("✅ in TermsPage component loaded");

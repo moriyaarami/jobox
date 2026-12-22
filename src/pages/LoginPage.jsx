@@ -13,6 +13,7 @@ import { Sparkles } from 'lucide-react';
 import { Mail } from 'lucide-react';
 import { Lock } from 'lucide-react';
 import { ArrowRight } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 const LoginPage = () => {
 
