@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Routes, getRouteProps } from '@/lib/routes';
 import { Mail, Lock, Eye, EyeOff, User, Building2 } from 'lucide-react';
-import SetStorage from '@/LocalStorage/signUpStorage';
+import { useAuth } from '@/contexts/AuthContext';
 import { Card } from '@/components/ui/card';
 import { Sparkles } from 'lucide-react';
 import { ArrowRight } from 'lucide-react';
@@ -19,7 +19,12 @@ const SignupPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [userType, setUserType] = useState(location.state?.usertype || 'seeker');
+  const { signup } = useAuth();
+  const [error, setError] = useState('');
+  // Canonical user type is 'seeker' (older builds also used 'job_seeker').
+  const [userType, setUserType] = useState(
+    location.state?.usertype === 'employer' ? 'employer' : 'seeker'
+  );
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -32,16 +37,37 @@ const SignupPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError('');
+    if (formData.password.length < 6) {
+      setError('הסיסמה חייבת להכיל לפחות 6 תווים');
+      return;
+    }
+    if (formData.password !== formData.confirmPassword) {
+      setError('הסיסמאות אינן תואמות');
+      return;
+    }
     setIsLoading(true);
-    // TODO: Implement signup logic
-    await SetStorage({ ...formData, userType });
-    console.log('Signup attempt:', { ...formData, userType });
-    // Redirect or show success message
-    setTimeout(() => {
-      navigate(Routes.OnboardingWizard, { replace: true, state: { usertype: userType, formData: formData } });
-    }, 2000);
+    // The password is validated above and then discarded: with no backend
+    // there is nowhere safe to store it, so it is never persisted or logged.
+    const result = await signup({
+      email: formData.email,
+      name: formData.fullName,
+      type: userType,
+      companyName: formData.companyName,
+    });
+    setIsLoading(false);
+    if (!result.success) {
+      setError(result.error);
+      return;
+    }
+    navigate(Routes.OnboardingWizard, {
+      replace: true,
+      state: { usertype: userType, email: result.user.email },
+    });
+  };
 
-    /* navigate(Routes.login) */
+  const handleSocialLogin = () => {
+    setError('התחברות חברתית אינה זמינה בגרסת הדמו');
   };
 
   /* const handleChange = (e) => {
@@ -104,12 +130,12 @@ const SignupPage = () => {
                     ? 'border-primary bg-primary/8 shadow-lg shadow-primary/10'
                     : 'border-border bg-card hover:border-primary/50 hover:bg-primary/3 hover:shadow-md'
                     }`}
-                  onClick={() => setUserType('job_seeker')}
+                  onClick={() => setUserType('seeker')}
                 >
                   <div className="flex flex-col items-center">
-                    <div className={`p-3 rounded-lg mb-3 ${userType === 'job_seeker' ? 'bg-primary/15' : 'bg-muted'
+                    <div className={`p-3 rounded-lg mb-3 ${userType === 'seeker' ? 'bg-primary/15' : 'bg-muted'
                       }`}>
-                      <User className={`w-5 h-5 ${userType === 'job_seeker' ? 'text-primary' : 'text-muted-foreground'
+                      <User className={`w-5 h-5 ${userType === 'seeker' ? 'text-primary' : 'text-muted-foreground'
                         }`} />
                     </div>
                     <span className="text-sm font-semibold text-foreground">מחפש עבודה</span>
@@ -139,6 +165,7 @@ const SignupPage = () => {
               </div>
             </motion.div>
 
+            {error && <p className="text-red-500 text-sm text-center mb-4">{error}</p>}
             {/* Registration Form */}
             <form onSubmit={handleSubmit} className="space-y-6 mb-8">
               <div>
@@ -236,7 +263,7 @@ const SignupPage = () => {
                     נרשם...
                   </div>
                 ) : (
-                  userType === 'job_seeker' ? 'הצטרפו כמחפשי עבודה' : 'הצטרפו כמעסיק'
+                  userType === 'seeker' ? 'הצטרפו כמחפשי עבודה' : 'הצטרפו כמעסיק'
                 )}
               </Button>
             </form>
@@ -440,7 +467,6 @@ const SignupPage = () => {
 
       {/*  <div className="text-center space-y-2">
           <p className="text-sm text-muted-foreground">
-            {console.log(Routes.login)}
             כבר יש לכם חשבון?{' '}
             <Link 
               to={Routes.login} 

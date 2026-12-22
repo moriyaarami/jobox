@@ -24,7 +24,7 @@ const LoginPage = () => {
   const [isLoading, setIsLoading] = useState(false);
 
 
-  const { login, loginWithGoogle, loginWithLinkedIn, isAuthenticated, loading } = useAuth();
+  const { login, loading } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -39,17 +39,20 @@ const LoginPage = () => {
     }
 
     const result = await login(email, password);
-    console.log(result)
     if (result.success) {
+      SetLogInStorage(true);
       navigate('/', { replace: true });
     } else {
       setError(result.error);
     }
 
     setIsLoading(false);
-    SetLogInStorage(true);
 
 
+  };
+
+  const handleSocialLogin = () => {
+    setError('התחברות חברתית אינה זמינה בגרסת הדמו');
   };
 
   /*   const handleGoogleLogin = async () => {
@@ -238,14 +241,6 @@ const LoginPage = () => {
 
         </motion.div>
 
-        {/* Demo Credentials */}
-        <Alert>
-          <AlertDescription>
-            <strong>חשבונות לדמו:</strong><br />
-            מחפש עבודה: seeker@example.com / password123<br />
-            מעסיק: employer@example.com / password123
-          </AlertDescription>
-        </Alert>
       </div>
 
 
@@ -268,14 +263,6 @@ const LoginPage = () => {
           )}
 
        
-          <Alert>
-            <AlertDescription>
-              <strong>חשבונות לדמו:</strong><br />
-              מחפש עבודה: seeker@example.com / password123<br />
-              מעסיק: employer@example.com / password123
-            </AlertDescription>
-          </Alert>
-
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">אימייל</Label>

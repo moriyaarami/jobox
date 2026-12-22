@@ -15,7 +15,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
-import { Toaster } from 'sonner';
+import { toast } from 'sonner';
+import { useNavigate } from 'react-router-dom';
+import { SetLogInStorage } from '@/LocalStorage/logInStorage';
+import { Routes } from '@/lib/routes';
 
 // Import our settings components
 import NotificationSettings from '@/components/settings/NotificationSettings';
@@ -27,16 +30,15 @@ import { useAuth } from '@/contexts/AuthContext';
 const SettingsPage = () => {
 
    const {logout} = useAuth();
+   const navigate = useNavigate();
 
     const handleOnClick=()=>{
-        confirm("Are you sure you want to log out?") && (
-            logout(),
-            SetLogInStorage('false')
-        );
+        if (confirm("Are you sure you want to log out?")) {
+            logout();
+            SetLogInStorage('false');
+            navigate(Routes.login, { replace: true });
+        }
     }
-
-
-  const toast = Toaster;
 
   const [activeTab, setActiveTab] = useState('notifications');
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
@@ -45,7 +47,7 @@ const SettingsPage = () => {
   const currentUser = {
     name: 'יוסי כהן',
     email: 'yossi.cohen@example.com',
-    userType: 'job_seeker', // or 'employer'
+    userType: 'seeker', // or 'employer'
     accountStatus: 'active',
     memberSince: '2023-06-15',
     lastLogin: new Date().toISOString()
@@ -53,8 +55,7 @@ const SettingsPage = () => {
 
   const handleNotificationSave = (settings) => {
     setHasUnsavedChanges(false);
-    toast({
-      title: "הגדרות התראות נשמרו",
+    toast.success("הגדרות התראות נשמרו", {
       description: "ההגדרות החדשות יכנסו לתוקף מיידית.",
       duration: 3000,
     });
@@ -97,7 +98,7 @@ const SettingsPage = () => {
   ];
 
   const getUserTypeLabel = (userType) => {
-    return userType === 'job_seeker' ? 'מחפש עבודה' : 'מעסיק';
+    return userType === 'seeker' ? 'מחפש עבודה' : 'מעסיק';
   };
 
   /* const getAccountStatusBadge = (status) => {
