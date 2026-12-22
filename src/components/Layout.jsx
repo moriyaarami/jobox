@@ -137,7 +137,7 @@ const Layout = () => {
       </main>
 
       {/* Mobile Bottom Navigation */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 bg-card border-t md:hidden">
+      <div className="fixed bottom-0 left-0 right-0 z-40 bg-card border-t pb-[env(safe-area-inset-bottom)] md:hidden">
         <nav className="flex justify-around py-2">
           {navItems.slice(0, 5).map((item) => (
             <NavItem
@@ -151,7 +151,7 @@ const Layout = () => {
       </div>
 
       {/* Bottom padding for mobile navigation */}
-      <div className="h-16 md:hidden" />
+      <div className="h-[var(--mobile-nav-height)] md:hidden" />
     </div>
   );
 };

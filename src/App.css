@@ -6,6 +6,10 @@
 
 :root {
   --font-size: 14px;
+  /* Mobile bottom navigation height, including the iPhone home
+     indicator area. Layout reserves exactly this much space and
+     full-height screens (chat) subtract it from 100dvh. */
+  --mobile-nav-height: calc(4.5rem + env(safe-area-inset-bottom, 0px));
   /* Jobox Brand Colors - Light Mode */
   --background: #eaeaea;
   --foreground: #252a34;

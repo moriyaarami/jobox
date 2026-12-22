@@ -4,13 +4,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  BLOCKED_CHATS_KEY,
   CHATS_KEY,
   addMessage,
   appendMessage,
   createDefaultChats,
+  loadBlockedChatIds,
   loadChats,
   markChatAsRead,
   saveChats,
+  setChatBlocked,
   withChatRead,
 } from '../src/lib/chatStorage.js';
 
@@ -165,4 +168,30 @@ test('saveChats + loadChats round-trip custom conversations', () => {
   saveChats(storage, custom);
 
   assert.deepEqual(loadChats(storage), custom);
+});
+
+test('blocking a chat persists and unblocking removes it', () => {
+  const storage = createFakeStorage();
+
+  assert.deepEqual(loadBlockedChatIds(storage), []);
+  assert.deepEqual(setChatBlocked(storage, 1, true), [1]);
+  assert.deepEqual(setChatBlocked(storage, 1, true), [1], 'no duplicates');
+  assert.deepEqual(setChatBlocked(storage, 3, true), [1, 3]);
+  assert.deepEqual(loadBlockedChatIds(storage), [1, 3], 'survives reload');
+
+  assert.deepEqual(setChatBlocked(storage, 1, false), [3]);
+  assert.deepEqual(loadBlockedChatIds(storage), [3]);
+});
+
+test('loadBlockedChatIds falls back to empty on corrupt storage', () => {
+  const storage = createFakeStorage();
+
+  storage.setItem(BLOCKED_CHATS_KEY, '{not json');
+  assert.deepEqual(loadBlockedChatIds(storage), []);
+
+  storage.setItem(BLOCKED_CHATS_KEY, JSON.stringify({ nope: true }));
+  assert.deepEqual(loadBlockedChatIds(storage), []);
+
+  storage.setItem(BLOCKED_CHATS_KEY, JSON.stringify([1, null, 'x', {}]));
+  assert.deepEqual(loadBlockedChatIds(storage), [1, 'x']);
 });

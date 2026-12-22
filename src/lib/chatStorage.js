@@ -220,3 +220,36 @@ export function markChatAsRead(storage, chatId) {
   }
   return updated;
 }
+
+// Blocked conversations, persisted separately from the chats themselves
+// so blocking never rewrites message history. Local-only, like the
+// rest of this demo store: blocking disables the composer for that
+// chat on this device; a backend would enforce it server-side.
+export const BLOCKED_CHATS_KEY = 'jobox_blocked_chats';
+
+export function loadBlockedChatIds(storage) {
+  try {
+    const parsed = JSON.parse(storage.getItem(BLOCKED_CHATS_KEY) || 'null');
+    if (Array.isArray(parsed)) {
+      return parsed.filter(
+        (id) => typeof id === 'number' || typeof id === 'string'
+      );
+    }
+  } catch {
+    // Corrupt stored value — treat as "nothing blocked".
+  }
+  return [];
+}
+
+// Block or unblock a chat and persist the result. Returns the updated
+// list of blocked chat ids (no duplicates).
+export function setChatBlocked(storage, chatId, blocked) {
+  const current = loadBlockedChatIds(storage);
+  const updated = blocked
+    ? current.includes(chatId)
+      ? current
+      : [...current, chatId]
+    : current.filter((id) => id !== chatId);
+  storage.setItem(BLOCKED_CHATS_KEY, JSON.stringify(updated));
+  return updated;
+}
