@@ -9,7 +9,6 @@ export const Routes = {
   onboarding: "/onboarding",
   seekerDash: "/seeker/dashboard",
   employerDash: "/employer/dashboard",
-  onboarding: "/onboarding",
   search: "/search",
   terms: "/terms",
   profile: (id) => `/profile/${id}`,

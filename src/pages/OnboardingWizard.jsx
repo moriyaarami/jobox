@@ -15,14 +15,16 @@ import { Routes } from '@/lib/routes';
 
 export default function OnboardingWizard() {
 
-  const { login } = useAuth();
+  const { user, updateProfile } = useAuth();
 
   const navigate = useNavigate();
   const location = useLocation();
-  const { formData, usertype } = location.state || {};
-  console.log(usertype)
-
-  console.log(formData)
+  // Signup passes only the account type + email; the password is never
+  // carried through navigation state or logged.
+  const { usertype: stateUserType } = location.state || {};
+  const usertype = stateUserType === 'employer' || user?.type === 'employer'
+    ? 'employer'
+    : 'seeker';
   const [newSkill, setNewSkill] = useState("");
   // למעלה, בהגדרות ה-state
   const [newPosition, setNewPosition] = useState("");
@@ -47,11 +49,10 @@ export default function OnboardingWizard() {
     },
   });
 
-  console.log(employerProfile)
 
   const [userProfile, setUserProfile] = useState({
     personalInfo: {
-      fullName: "",
+      fullName: user?.name || "",
       role: "",
       location: "",
       salaryExpectation: "",
@@ -97,13 +98,10 @@ export default function OnboardingWizard() {
   const nextStep = () => {
     let isValid = true;
     let errorMessage = "";
-    console.log(step)
 
     if (usertype === "seeker") {
       if (step === 0) {
         const { fullName, role, location, salaryExpectation, about } = userProfile.personalInfo;
-        console.log(isValid)
-        console.log(fullName)
         if (!fullName || !role || !location || !salaryExpectation || !about) {
           isValid = false;
           errorMessage = "נא למלא את כל השדות";
@@ -182,16 +180,36 @@ export default function OnboardingWizard() {
   };
 
   const handleFinish = async () => {
-    const { personalInfo, experience, skillsAndPreferences } = userProfile;
-
-    const completeProfile = {
-      ...personalInfo,
-      ...experience,
-      ...skillsAndPreferences
+    // Persist the onboarding profile on the account (registry + session) so
+    // it survives logout/login, instead of discarding it.
+    if (user) {
+      if (usertype === 'employer') {
+        await updateProfile({
+          company: {
+            name: employerProfile.companyInfo.companyName,
+            size: employerProfile.companyInfo.companySize,
+            industry: employerProfile.companyInfo.field,
+            ...employerProfile.companyInfo,
+            recruiting: employerProfile.recruiting,
+          },
+        });
+      } else {
+        await updateProfile({
+          name: userProfile.personalInfo.fullName || user.name,
+          profile: {
+            title: userProfile.personalInfo.role,
+            location: userProfile.personalInfo.location,
+            skills: userProfile.skillsAndPreferences.skills,
+            ...userProfile.personalInfo,
+            experience: userProfile.experience,
+            skillsAndPreferences: userProfile.skillsAndPreferences,
+          },
+        });
+      }
+      navigate(Routes.home, { replace: true });
+    } else {
+      navigate(Routes.login, { replace: true });
     }
-
-    console.log(completeProfile);
-    navigate(Routes.login, { replace: true })
   }
 
 
@@ -610,7 +628,6 @@ export default function OnboardingWizard() {
                                 ...prev,
                                 companyInfo: { ...prev.companyInfo, companyName: e.target.value },
                               }))
-                              console.log(employerProfile.companyInfo.companyName);
                             }
                             }
                           />
