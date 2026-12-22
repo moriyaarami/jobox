@@ -10,6 +10,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Card } from '@/components/ui/card';
 import { Sparkles } from 'lucide-react';
 import { ArrowRight } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 const SignupPage = () => {
   const location = useLocation();

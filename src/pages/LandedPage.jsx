@@ -23,6 +23,7 @@ import { MessageSquare } from 'lucide-react'
 import { Linkedin } from 'lucide-react'
 import { Facebook } from 'lucide-react'
 import { Twitter } from 'lucide-react'
+import { motion } from 'framer-motion';
 
 function LandedPage() {
 
