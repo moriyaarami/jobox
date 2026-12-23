@@ -23,7 +23,7 @@ import {
   MoreVertical,
   X,
 } from 'lucide-react';
-import chatIllustration from '@/assets/chat-illustration.png';
+import chatIllustration from '@/assets/chat-illustration.svg';
 import {
   addMessage,
   loadBlockedChatIds,
@@ -433,7 +433,7 @@ const ChatPage = () => {
               <img
                 src={chatIllustration}
                 alt=""
-                className="mx-auto w-40 h-40 max-w-full object-contain opacity-50"
+                className="mx-auto w-40 h-40 max-w-full object-contain rounded-3xl"
               />
               <h3 className="text-lg font-semibold">בחר שיחה להתחלה</h3>
               <p className="text-muted-foreground">
