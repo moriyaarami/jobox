@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
@@ -12,6 +12,7 @@ import { CheckCircle, User, Briefcase, Users, Building, Sparkles } from 'lucide-
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Routes } from '@/lib/routes';
+import { addUniqueItem, onboardingStepError } from '@/lib/onboardingValidation';
 
 export default function OnboardingWizard() {
 
@@ -92,75 +93,77 @@ export default function OnboardingWizard() {
       ];
 
 
+  const headingRef = useRef(null);
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+    headingRef.current?.focus({ preventScroll: true });
+  }, [step]);
+
   const currentStep = steps[step];
   const progress = ((step + 1) / steps.length) * 100;
 
   const nextStep = () => {
-    let isValid = true;
-    let errorMessage = "";
-
-    if (usertype === "seeker") {
-      if (step === 0) {
-        const { fullName, role, location, salaryExpectation, about } = userProfile.personalInfo;
-        if (!fullName || !role || !location || !salaryExpectation || !about) {
-          isValid = false;
-          errorMessage = "נא למלא את כל השדות";
-
-          setTimeout(() => {
-            setError("");
-          }, 3000);
-        }
-      }
-
-      if (step === 2) {
-        const { skills, languages, jobType, availability } = userProfile.skillsAndPreferences;
-        if (skills.length === 0 || languages.length === 0 || !jobType || !availability) {
-          isValid = false;
-          errorMessage = "נא למלא את כל השדות";
-        }
-
-        setTimeout(() => {
-          setError("");
-        }, 3000);
-      }
+    // Flush anything typed into an add-item field but not yet added, so
+    // Enter-less text is never lost when moving on.
+    if (usertype === 'employer' && step === 1 && (newPosition.trim() || newBenefit.trim())) {
+      setEmployerProfile((prev) => ({
+        ...prev,
+        recruiting: {
+          ...prev.recruiting,
+          positions: addUniqueItem(prev.recruiting.positions, newPosition),
+          benefits: addUniqueItem(prev.recruiting.benefits, newBenefit),
+        },
+      }));
+      setNewPosition('');
+      setNewBenefit('');
+      // Validation below reads the pre-flush state; ask for one more tap
+      // only if those fields were the missing ones.
+      const flushed = {
+        ...employerProfile,
+        recruiting: {
+          ...employerProfile.recruiting,
+          positions: addUniqueItem(employerProfile.recruiting.positions, newPosition),
+          benefits: addUniqueItem(employerProfile.recruiting.benefits, newBenefit),
+        },
+      };
+      const flushedError = onboardingStepError(usertype, step, flushed);
+      if (flushedError) { setError(flushedError); return; }
+      setError('');
+      setStep((prev) => prev + 1);
+      return;
     }
-
-    if (usertype === "employer") {
-      if (step === 0) {
-        const { companyName, companyRole, location, field, companySize, about } = employerProfile.companyInfo;
-        if (!companyName || !companyRole || !location || !field || !companySize || !about) {
-          isValid = false;
-          errorMessage = "נא למלא את כל השדות";
-        }
-
-        setTimeout(() => {
-          setError("");
-        }, 3000);
-      }
-
-      if (step === 1) {
-        const { positions, candidateQualities, benefits } = employerProfile.recruiting;
-        if (positions.length === 0 || !candidateQualities || benefits.length === 0) {
-          isValid = false;
-          errorMessage = "נא למלא את כל השדות";
-        }
-
-        setTimeout(() => {
-          setError("");
-        }, 3000);
-      }
-    }
-
-
-    if (!isValid) {
-      setError(errorMessage)
+    if (usertype === 'seeker' && step === 2 && newSkill.trim()) {
+      setUserProfile((prev) => ({
+        ...prev,
+        skillsAndPreferences: {
+          ...prev.skillsAndPreferences,
+          skills: addUniqueItem(prev.skillsAndPreferences.skills, newSkill),
+        },
+      }));
+      setNewSkill('');
+      const flushed = {
+        ...userProfile,
+        skillsAndPreferences: {
+          ...userProfile.skillsAndPreferences,
+          skills: addUniqueItem(userProfile.skillsAndPreferences.skills, newSkill),
+        },
+      };
+      const flushedError = onboardingStepError(usertype, step, flushed);
+      if (flushedError) { setError(flushedError); return; }
+      setError('');
+      setStep((prev) => prev + 1);
       return;
     }
 
-    setError("");
-    setStep(prev => prev + 1)
-
-    /*  if (step < steps.length - 1) setStep(step + 1); */
+    const profile = usertype === 'employer' ? employerProfile : userProfile;
+    const validationError = onboardingStepError(usertype, step, profile);
+    if (validationError) {
+      // Named fields, stays until fixed — no 3-second vanishing act.
+      setError(validationError);
+      return;
+    }
+    setError('');
+    setStep((prev) => prev + 1);
   }
 
   const prevStep = () => {
@@ -215,8 +218,7 @@ export default function OnboardingWizard() {
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center bg-gradient-to-br 
-      from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 p-4"
+      className="min-h-screen flex items-start sm:items-center justify-center overflow-x-clip bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 p-3 sm:p-4"
       dir="rtl"
     >
       <div className="w-full max-w-2xl">
@@ -231,19 +233,19 @@ export default function OnboardingWizard() {
         <AnimatePresence mode='wait'>
           <motion.div
             key={step}
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -30 }}
-            transition={{ duration: 0.4 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.2 }}
           >
             {/* כרטיס */}
             <Card className="shadow-xl border-none bg-white/80 dark:bg-gray-900/80 backdrop-blur-md">
               <CardHeader className="text-center pb-4">
-                <CardTitle className="text-2xl font-bold">{currentStep.title}</CardTitle>
+                <CardTitle ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none">{currentStep.title}</CardTitle>
                 <p className="text-muted-foreground">{currentStep.description}</p>
               </CardHeader>
               {error && (
-                <p className="text-red-500 text-sm mt-2 text-center">{error}</p>
+                <p role="alert" className="mx-4 mt-2 rounded-lg bg-red-50 px-3 py-2 text-center text-sm font-medium text-red-700">{error}</p>
               )}
               <CardContent>
                 {usertype === "seeker" && (<>
@@ -255,7 +257,9 @@ export default function OnboardingWizard() {
                           id="fullName"
                           name="fullName"
                           placeholder="הקלד/י את שמך"
-                          value={userProfile.fullName}
+                          autoComplete="name"
+                          enterKeyHint="next"
+                          value={userProfile.personalInfo.fullName}
                           onChange={(e) => handleChange("personalInfo", e)}
                         />
                       </div>
@@ -265,7 +269,7 @@ export default function OnboardingWizard() {
                           id="role"
                           name="role"
                           placeholder="הקלד/י את תפקידך"
-                          value={userProfile.role}
+                          value={userProfile.personalInfo.role}
                           onChange={(e) => handleChange("personalInfo", e)}
                         />
                       </div>
@@ -275,7 +279,9 @@ export default function OnboardingWizard() {
                           id="location"
                           name="location"
                           placeholder="הקלד/י את עיר מגוריך"
-                          value={userProfile.location}
+                          autoComplete="address-level2"
+                          enterKeyHint="next"
+                          value={userProfile.personalInfo.location}
                           onChange={(e) => handleChange("personalInfo", e)}
                         />
                       </div>
@@ -308,7 +314,7 @@ export default function OnboardingWizard() {
                           id="about"
                           name="about"
                           placeholder="הקלד/י טקסט אודותיך"
-                          value={userProfile.about}
+                          value={userProfile.personalInfo.about}
                           onChange={(e) => handleChange("personalInfo", e)}
                         />
                       </div>
@@ -322,6 +328,7 @@ export default function OnboardingWizard() {
                         <Label>יש לך ניסיון תעסוקתי?</Label>
                         <input
                           type="checkbox"
+                          className="size-6 shrink-0 accent-primary"
                           checked={userProfile.experience.hasExperience}
                           onChange={(e) =>
                             setUserProfile((prev) => ({
@@ -518,7 +525,8 @@ export default function OnboardingWizard() {
                                     },
                                   }));
                                 }}
-                                className="text-red-500 hover:text-red-700"
+                                aria-label={`הסרת ${skill}`}
+                                className="-my-2 flex size-[44px] items-center justify-center text-red-600 hover:text-red-700"
                               >
                                 ✕
                               </button>
@@ -536,6 +544,7 @@ export default function OnboardingWizard() {
                             <Button
                               key={lang}
                               type="button"
+                              aria-pressed={userProfile.skillsAndPreferences.languages.includes(lang)}
                               variant={userProfile.skillsAndPreferences.languages.includes(lang) ? "default" : "outline"}
                               onClick={() => {
                                 const newLangs = userProfile.skillsAndPreferences.languages.includes(lang)
@@ -564,6 +573,7 @@ export default function OnboardingWizard() {
                             <Button
                               key={type}
                               type="button"
+                              aria-pressed={userProfile.skillsAndPreferences.jobType === type}
                               variant={userProfile.skillsAndPreferences.jobType === type ? "default" : "outline"}
                               onClick={() =>
                                 setUserProfile((prev) => ({
@@ -620,6 +630,8 @@ export default function OnboardingWizard() {
                           <Input
                             name="companyName"
                             placeholder="הקלד שם חברה"
+                            autoComplete="organization"
+                            enterKeyHint="next"
                             value={employerProfile.companyInfo.companyName}
                             onChange={(e) => {
 
@@ -728,20 +740,27 @@ export default function OnboardingWizard() {
                             <Input
                               placeholder="הוסף תפקיד (למשל מפתח React)"
                               value={newPosition}
+                              enterKeyHint="done"
                               onChange={(e) => setNewPosition(e.target.value)}
-                            />
-                            <Button
-                              onClick={() => {
-                                if (newPosition.trim() !== "") {
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
                                   setEmployerProfile((prev) => ({
                                     ...prev,
-                                    recruiting: {
-                                      ...prev.recruiting,
-                                      positions: [...prev.recruiting.positions, newPosition.trim()],
-                                    },
+                                    recruiting: { ...prev.recruiting, positions: addUniqueItem(prev.recruiting.positions, newPosition) },
                                   }));
-                                  setNewPosition("");
+                                  setNewPosition('');
                                 }
+                              }}
+                            />
+                            <Button
+                              type="button"
+                              onClick={() => {
+                                setEmployerProfile((prev) => ({
+                                  ...prev,
+                                  recruiting: { ...prev.recruiting, positions: addUniqueItem(prev.recruiting.positions, newPosition) },
+                                }));
+                                setNewPosition('');
                               }}
                             >
                               הוסף
@@ -756,6 +775,9 @@ export default function OnboardingWizard() {
                               >
                                 <span>{pos}</span>
                                 <button
+                                  type="button"
+                                  aria-label={`הסרת ${pos}`}
+                                  className="-my-2 flex size-[44px] items-center justify-center"
                                   onClick={() => {
                                     const updated = employerProfile.recruiting.positions.filter(
                                       (_, i) => i !== index
@@ -795,20 +817,27 @@ export default function OnboardingWizard() {
                             <Input
                               placeholder="הוסף הטבה (למשל כרטיס תן ביס)"
                               value={newBenefit}
+                              enterKeyHint="done"
                               onChange={(e) => setNewBenefit(e.target.value)}
-                            />
-                            <Button
-                              onClick={() => {
-                                if (newBenefit.trim() !== "") {
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
                                   setEmployerProfile((prev) => ({
                                     ...prev,
-                                    recruiting: {
-                                      ...prev.recruiting,
-                                      benefits: [...prev.recruiting.benefits, newBenefit.trim()],
-                                    },
+                                    recruiting: { ...prev.recruiting, benefits: addUniqueItem(prev.recruiting.benefits, newBenefit) },
                                   }));
-                                  setNewBenefit("");
+                                  setNewBenefit('');
                                 }
+                              }}
+                            />
+                            <Button
+                              type="button"
+                              onClick={() => {
+                                setEmployerProfile((prev) => ({
+                                  ...prev,
+                                  recruiting: { ...prev.recruiting, benefits: addUniqueItem(prev.recruiting.benefits, newBenefit) },
+                                }));
+                                setNewBenefit('');
                               }}
                             >
                               הוסף
@@ -823,6 +852,9 @@ export default function OnboardingWizard() {
                               >
                                 <span>{benefit}</span>
                                 <button
+                                  type="button"
+                                  aria-label={`הסרת ${benefit}`}
+                                  className="-my-2 flex size-[44px] items-center justify-center"
                                   onClick={() => {
                                     const updated = employerProfile.recruiting.benefits.filter(
                                       (_, i) => i !== index
@@ -859,11 +891,11 @@ export default function OnboardingWizard() {
 
 
         {/* כפתורי ניווט */}
-        <div className="flex justify-between mt-6">
-          <Button variant="outline" onClick={prevStep} disabled={step === 0}>
+        <div className="sticky bottom-0 z-10 mt-6 flex justify-between gap-3 bg-background/90 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm">
+          <Button variant="outline" className="min-h-[52px] flex-1 sm:flex-none sm:px-8" onClick={prevStep} disabled={step === 0}>
             הקודם
           </Button>
-          <Button onClick={() => {
+          <Button className="min-h-[52px] flex-1 sm:flex-none sm:px-8" onClick={() => {
             if (step === steps.length - 1) {
               handleFinish();
             } else {

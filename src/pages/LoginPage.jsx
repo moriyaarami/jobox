@@ -21,6 +21,7 @@ const LoginPage = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
 
 
@@ -30,13 +31,18 @@ const LoginPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    setIsLoading(true);
-
-    if (!email || !password) {
-      setError('אנא מלא את כל השדות');
-      setIsLoading(false);
+    const errors = {};
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      errors.email = 'נא להזין כתובת אימייל תקינה';
+    }
+    if (!password) errors.password = 'נא להזין סיסמה';
+    setFieldErrors(errors);
+    const firstErrorField = Object.keys(errors)[0];
+    if (firstErrorField) {
+      document.getElementById(firstErrorField)?.focus();
       return;
     }
+    setIsLoading(true);
 
     const result = await login(email, password);
     if (result.success) {
@@ -94,7 +100,7 @@ const LoginPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/30 flex items-center justify-center p-5 relative overflow-hidden" dir="rtl">
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/30 flex items-center justify-center p-3 sm:p-5 relative overflow-x-clip" dir="rtl">
       {/* Background Decoration */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-10 right-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl animate-pulse"></div>
@@ -106,8 +112,8 @@ const LoginPage = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
         >
-          <Card className="card-minimal p-8 sm:p-12 shadow-2xl border border-border/50 backdrop-blur-sm bg-card/95">
-            <div className="text-center mb-10">
+          <Card className="card-minimal p-5 sm:p-12 shadow-2xl border border-border/50 backdrop-blur-sm bg-card/95">
+            <div className="text-center mb-6 sm:mb-10">
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -115,7 +121,7 @@ const LoginPage = () => {
                 className="mb-6"
               >
                 <div className="flex items-center justify-center gap-3 mb-3">
-                  <span className="text-3xl font-extrabold text-gradient">הצטרפו ל-Jobox</span>
+                  <span className="text-3xl font-extrabold text-gradient">ברוכים השבים ל-Jobox</span>
                 </div>
                 <div className="flex items-center justify-center gap-2 mb-4">
                   <Sparkles className="w-5 h-5 text-primary" />
@@ -124,13 +130,13 @@ const LoginPage = () => {
                   </p>
                 </div>
                 <p className="text-muted-foreground font-normal max-w-md mx-auto leading-relaxed">
-                  הצטרפו לאלפי מחפשי עבודה ומעסיקים מרוצים
+                  התחברו כדי להמשיך מאיפה שעצרתם
                 </p>
               </motion.div>
             </div>
-            {error && <p className="text-red-500 text-sm mt-2 text-center  p-3 ">{error}</p>}
+            {error && <p role="alert" className="text-red-600 text-sm mt-2 text-center p-3">{error}</p>}
             {/* Registration Form */}
-            <form onSubmit={handleSubmit} className="space-y-6 mb-8">
+            <form onSubmit={handleSubmit} noValidate className="space-y-5 mb-8">
               <div>
                 <Label htmlFor="email" className="block text-sm font-medium text-foreground mb-2 text-right">
                   כתובת אימייל
@@ -138,15 +144,22 @@ const LoginPage = () => {
                 <div className="relative">
                   <Input
                     id="email"
+                    name="email"
                     type="email"
+                    autoComplete="email"
+                    inputMode="email"
+                    enterKeyHint="next"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full py-4 pr-12 pl-4 border-2 border-border rounded-xl bg-input-background transition-all duration-300 focus:border-primary focus:shadow-lg focus:shadow-primary/10"
+                    onChange={(e) => { setEmail(e.target.value); setFieldErrors((f) => ({ ...f, email: '' })); }}
+                    className="w-full min-h-[52px] pr-12 pl-4 text-left border-2 border-border rounded-xl bg-input-background transition-all duration-300 focus:border-primary focus:shadow-lg focus:shadow-primary/10"
                     required
-                    dir="rtl"
+                    aria-invalid={Boolean(fieldErrors.email)}
+                    aria-describedby={fieldErrors.email ? 'email-error' : undefined}
+                    dir="ltr"
                   />
                   <Mail className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                 </div>
+                {fieldErrors.email && <p id="email-error" role="alert" className="mt-1.5 text-sm text-red-600">{fieldErrors.email}</p>}
               </div>
 
               <div>
@@ -156,28 +169,46 @@ const LoginPage = () => {
                 <div className="relative">
                   <Input
                     id="password"
+                    name="password"
                     type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    enterKeyHint="done"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full py-4 pr-12 pl-12 border-2 border-border rounded-xl bg-input-background transition-all duration-300 focus:border-primary focus:shadow-lg focus:shadow-primary/10"
+                    onChange={(e) => { setPassword(e.target.value); setFieldErrors((f) => ({ ...f, password: '' })); }}
+                    className="w-full min-h-[52px] pr-12 pl-14 border-2 border-border rounded-xl bg-input-background transition-all duration-300 focus:border-primary focus:shadow-lg focus:shadow-primary/10"
                     required
+                    aria-invalid={Boolean(fieldErrors.password)}
+                    aria-describedby={fieldErrors.password ? 'password-error' : undefined}
                     dir="rtl"
                   />
                   <Lock className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                   <button
                     type="button"
+                    aria-label={showPassword ? 'הסתרת סיסמה' : 'הצגת סיסמה'}
+                    aria-pressed={showPassword}
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute left-4 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                    className="absolute left-1 top-1/2 flex size-[44px] -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground transition-colors"
                   >
                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                   </button>
                 </div>
+                {fieldErrors.password && <p id="password-error" role="alert" className="mt-1.5 text-sm text-red-600">{fieldErrors.password}</p>}
               </div>
 
+              <div className="flex justify-start">
+                <button
+                  type="button"
+                  onClick={() => setError('איפוס סיסמה אינו זמין בגרסת הדמו — אפשר להירשם מחדש עם אותו אימייל')}
+                  className="inline-flex min-h-[44px] items-center px-1 text-sm font-medium text-secondary underline transition-colors hover:text-secondary/80"
+                >
+                  שכחתי סיסמה
+                </button>
+              </div>
+              <div className="sticky bottom-0 -mx-1 bg-card/95 px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-sm">
               <Button
                 type="submit"
                 disabled={isLoading}
-                className={`w-full py-4 btn-primary font-semibold text-lg rounded-xl transition-all duration-300 ${isLoading ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-lg hover:shadow-primary/25 hover:-translate-y-0.5'
+                className={`w-full min-h-[52px] py-4 btn-primary font-semibold text-lg rounded-xl transition-all duration-300 ${isLoading ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-lg hover:shadow-primary/25 hover:-translate-y-0.5'
                   }`}
               >
                 {isLoading ? (
@@ -189,6 +220,7 @@ const LoginPage = () => {
                   'כניסה למערכת'
                 )}
               </Button>
+              </div>
             </form>
             {/* Social Login */}
             <div className="space-y-3 mb-6">
@@ -214,28 +246,18 @@ const LoginPage = () => {
             <div className="text-center mb-6">
               <p className="text-sm text-muted-foreground">
                 אין לכם חשבון?{' '}
-                <button
-                  className="text-secondary hover:text-secondary/80 font-medium transition-colors underline"
-                >
-                  <Link to={Routes.signup}>
-                    הרשמו כאן
-                  </Link>
-                </button>
+                <Link to={Routes.signup} className="inline-flex min-h-[44px] items-center px-1 text-secondary hover:text-secondary/80 font-medium transition-colors underline">
+                  הרשמו כאן
+                </Link>
               </p>
             </div>
 
             {/* Back to Homepage */}
             <div className="text-center">
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className="text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center gap-2 mx-auto py-2 px-4 rounded-lg hover:bg-muted/50"
-              >
+              <Link to="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors inline-flex min-h-[44px] items-center justify-center gap-2 mx-auto px-4 rounded-lg hover:bg-muted/50">
                 <ArrowRight className="w-4 h-4" />
-                <Link to="/">
-                  חזרה לעמוד הראשי
-                </Link>
-              </motion.button>
+                חזרה לעמוד הראשי
+              </Link>
             </div>
           </Card>
 

@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Routes } from '@/lib/routes';
-import { Mail, Lock, Eye, EyeOff, User, Building2 } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, User, Building2, Check } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Card } from '@/components/ui/card';
 import { Sparkles } from 'lucide-react';
@@ -20,6 +20,7 @@ const SignupPage = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const { signup } = useAuth();
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   // Canonical user type is 'seeker' (older builds also used 'job_seeker').
   const [userType, setUserType] = useState(
     location.state?.usertype === 'employer' ? 'employer' : 'seeker'
@@ -37,12 +38,21 @@ const SignupPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    const errors = {};
+    if (!formData.fullName.trim()) errors.fullName = 'נא להזין שם מלא';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      errors.email = 'נא להזין כתובת אימייל תקינה';
+    }
     if (formData.password.length < 6) {
-      setError('הסיסמה חייבת להכיל לפחות 6 תווים');
-      return;
+      errors.password = 'הסיסמה חייבת להכיל לפחות 6 תווים';
     }
     if (formData.password !== formData.confirmPassword) {
-      setError('הסיסמאות אינן תואמות');
+      errors.confirmPassword = 'הסיסמאות אינן תואמות';
+    }
+    setFieldErrors(errors);
+    const firstErrorField = Object.keys(errors)[0];
+    if (firstErrorField) {
+      document.getElementById(firstErrorField)?.focus();
       return;
     }
     setIsLoading(true);
@@ -77,7 +87,7 @@ const SignupPage = () => {
   }; */
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/30 flex items-center justify-center p-5 relative overflow-hidden" dir="rtl">
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/30 flex items-center justify-center p-3 sm:p-5 relative overflow-x-clip" dir="rtl">
       {/* Background Decoration */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-10 right-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl animate-pulse"></div>
@@ -89,8 +99,8 @@ const SignupPage = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
         >
-          <Card className="card-minimal p-8 sm:p-12 shadow-2xl border border-border/50 backdrop-blur-sm bg-card/95">
-            <div className="text-center mb-10">
+          <Card className="card-minimal p-5 sm:p-12 shadow-2xl border border-border/50 backdrop-blur-sm bg-card/95">
+            <div className="text-center mb-6 sm:mb-10">
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -121,16 +131,23 @@ const SignupPage = () => {
               <p className="text-sm font-medium text-foreground mb-4 text-center">
                 בחרו את סוג החשבון המתאים לכם
               </p>
-              <div className="flex gap-3">
-                <motion.div
+              <div className="flex gap-3" role="group" aria-label="סוג חשבון">
+                <motion.button
+                  type="button"
+                  aria-pressed={userType === 'seeker'}
                   whileHover={{ scale: 1.02, y: -1 }}
                   whileTap={{ scale: 0.98 }}
-                  className={`flex-1 p-5 border-2 rounded-xl text-center cursor-pointer transition-all duration-300 ${userType === 'seeker'
-                    ? 'border-primary bg-primary/8 shadow-lg shadow-primary/10'
+                  className={`relative flex-1 min-h-[44px] p-4 sm:p-5 border-2 rounded-xl text-center cursor-pointer transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${userType === 'seeker'
+                    ? 'border-primary bg-primary/10 shadow-lg shadow-primary/10'
                     : 'border-border bg-card hover:border-primary/50 hover:bg-primary/3 hover:shadow-md'
                     }`}
                   onClick={() => setUserType('seeker')}
                 >
+                  {userType === 'seeker' && (
+                    <span className="absolute top-2 start-2 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground" aria-hidden="true">
+                      <Check className="w-4 h-4" />
+                    </span>
+                  )}
                   <div className="flex flex-col items-center">
                     <div className={`p-3 rounded-lg mb-3 ${userType === 'seeker' ? 'bg-primary/15' : 'bg-muted'
                       }`}>
@@ -140,17 +157,24 @@ const SignupPage = () => {
                     <span className="text-sm font-semibold text-foreground">מחפש עבודה</span>
                     <span className="text-xs text-muted-foreground mt-1">צור פרופיל וקבל הצעות</span>
                   </div>
-                </motion.div>
+                </motion.button>
 
-                <motion.div
+                <motion.button
+                  type="button"
+                  aria-pressed={userType === 'employer'}
                   whileHover={{ scale: 1.02, y: -1 }}
                   whileTap={{ scale: 0.98 }}
-                  className={`flex-1 p-5 border-2 rounded-xl text-center cursor-pointer transition-all duration-300 ${userType === 'employer'
-                    ? 'border-primary bg-primary/8 shadow-lg shadow-primary/10'
+                  className={`relative flex-1 min-h-[44px] p-4 sm:p-5 border-2 rounded-xl text-center cursor-pointer transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${userType === 'employer'
+                    ? 'border-primary bg-primary/10 shadow-lg shadow-primary/10'
                     : 'border-border bg-card hover:border-primary/50 hover:bg-primary/3 hover:shadow-md'
                     }`}
                   onClick={() => setUserType('employer')}
                 >
+                  {userType === 'employer' && (
+                    <span className="absolute top-2 start-2 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground" aria-hidden="true">
+                      <Check className="w-4 h-4" />
+                    </span>
+                  )}
                   <div className="flex flex-col items-center">
                     <div className={`p-3 rounded-lg mb-3 ${userType === 'employer' ? 'bg-primary/15' : 'bg-muted'
                       }`}>
@@ -160,13 +184,13 @@ const SignupPage = () => {
                     <span className="text-sm font-semibold text-foreground">מעסיק</span>
                     <span className="text-xs text-muted-foreground mt-1">חפש וגייס מועמדים</span>
                   </div>
-                </motion.div>
+                </motion.button>
               </div>
             </motion.div>
 
-            {error && <p className="text-red-500 text-sm text-center mb-4">{error}</p>}
+            {error && <p role="alert" className="text-red-600 text-sm text-center mb-4">{error}</p>}
             {/* Registration Form */}
-            <form onSubmit={handleSubmit} className="space-y-6 mb-8">
+            <form onSubmit={handleSubmit} noValidate className="space-y-5 mb-8">
               <div>
                 <Label htmlFor="fullName" className="block text-sm font-medium text-foreground mb-2 text-right">
                   שם מלא
@@ -174,15 +198,21 @@ const SignupPage = () => {
                 <div className="relative">
                   <Input
                     id="fullName"
+                    name="fullName"
                     type="text"
+                    autoComplete="name"
+                    enterKeyHint="next"
                     value={formData.fullName}
-                    onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                    className="w-full py-4 pr-12 pl-4 border-2 border-border rounded-xl bg-input-background transition-all duration-300 focus:border-primary focus:shadow-lg focus:shadow-primary/10"
+                    onChange={(e) => { setFormData({ ...formData, fullName: e.target.value }); setFieldErrors((f) => ({ ...f, fullName: '' })); }}
+                    className="w-full min-h-[52px] pr-12 pl-4 border-2 border-border rounded-xl bg-input-background transition-all duration-300 focus:border-primary focus:shadow-lg focus:shadow-primary/10"
                     required
+                    aria-invalid={Boolean(fieldErrors.fullName)}
+                    aria-describedby={fieldErrors.fullName ? 'fullName-error' : undefined}
                     dir="rtl"
                   />
                   <User className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                 </div>
+                {fieldErrors.fullName && <p id="fullName-error" role="alert" className="mt-1.5 text-sm text-red-600">{fieldErrors.fullName}</p>}
               </div>
               <div>
                 <Label htmlFor="email" className="block text-sm font-medium text-foreground mb-2 text-right">
@@ -191,15 +221,22 @@ const SignupPage = () => {
                 <div className="relative">
                   <Input
                     id="email"
+                    name="email"
                     type="email"
+                    autoComplete="email"
+                    inputMode="email"
+                    enterKeyHint="next"
                     value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full py-4 pr-12 pl-4 border-2 border-border rounded-xl bg-input-background transition-all duration-300 focus:border-primary focus:shadow-lg focus:shadow-primary/10"
+                    onChange={(e) => { setFormData({ ...formData, email: e.target.value }); setFieldErrors((f) => ({ ...f, email: '' })); }}
+                    className="w-full min-h-[52px] pr-12 pl-4 text-left border-2 border-border rounded-xl bg-input-background transition-all duration-300 focus:border-primary focus:shadow-lg focus:shadow-primary/10"
                     required
-                    dir="rtl"
+                    aria-invalid={Boolean(fieldErrors.email)}
+                    aria-describedby={fieldErrors.email ? 'email-error' : undefined}
+                    dir="ltr"
                   />
                   <Mail className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                 </div>
+                {fieldErrors.email && <p id="email-error" role="alert" className="mt-1.5 text-sm text-red-600">{fieldErrors.email}</p>}
               </div>
 
               <div>
@@ -209,22 +246,32 @@ const SignupPage = () => {
                 <div className="relative">
                   <Input
                     id="password"
+                    name="password"
                     type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    enterKeyHint="next"
                     value={formData.password}
-                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    className="w-full py-4 pr-12 pl-12 border-2 border-border rounded-xl bg-input-background transition-all duration-300 focus:border-primary focus:shadow-lg focus:shadow-primary/10"
+                    onChange={(e) => { setFormData({ ...formData, password: e.target.value }); setFieldErrors((f) => ({ ...f, password: '' })); }}
+                    className="w-full min-h-[52px] pr-12 pl-14 border-2 border-border rounded-xl bg-input-background transition-all duration-300 focus:border-primary focus:shadow-lg focus:shadow-primary/10"
                     required
+                    aria-invalid={Boolean(fieldErrors.password)}
+                    aria-describedby={fieldErrors.password ? 'password-error' : 'password-hint'}
                     dir="rtl"
                   />
                   <Lock className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                   <button
                     type="button"
+                    aria-label={showPassword ? 'הסתרת סיסמה' : 'הצגת סיסמה'}
+                    aria-pressed={showPassword}
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute left-4 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                    className="absolute left-1 top-1/2 flex size-[44px] -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground transition-colors"
                   >
                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                   </button>
                 </div>
+                {fieldErrors.password
+                  ? <p id="password-error" role="alert" className="mt-1.5 text-sm text-red-600">{fieldErrors.password}</p>
+                  : <p id="password-hint" className="mt-1.5 text-sm text-muted-foreground">לפחות 6 תווים</p>}
               </div>
               <div>
                 <Label htmlFor="confirmPassword" className="block text-sm font-medium text-foreground mb-2 text-right">
@@ -233,27 +280,36 @@ const SignupPage = () => {
                 <div className="relative">
                   <Input
                     id="confirmPassword"
+                    name="confirmPassword"
                     type={showConfirmPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    enterKeyHint="done"
                     value={formData.confirmPassword}
-                    onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-                    className="w-full py-4 pr-12 pl-12 border-2 border-border rounded-xl bg-input-background transition-all duration-300 focus:border-primary focus:shadow-lg focus:shadow-primary/10"
+                    onChange={(e) => { setFormData({ ...formData, confirmPassword: e.target.value }); setFieldErrors((f) => ({ ...f, confirmPassword: '' })); }}
+                    className="w-full min-h-[52px] pr-12 pl-14 border-2 border-border rounded-xl bg-input-background transition-all duration-300 focus:border-primary focus:shadow-lg focus:shadow-primary/10"
                     required
+                    aria-invalid={Boolean(fieldErrors.confirmPassword)}
+                    aria-describedby={fieldErrors.confirmPassword ? 'confirmPassword-error' : undefined}
                     dir="rtl"
                   />
                   <Lock className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                   <button
                     type="button"
+                    aria-label={showConfirmPassword ? 'הסתרת אישור סיסמה' : 'הצגת אישור סיסמה'}
+                    aria-pressed={showConfirmPassword}
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute left-4 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                    className="absolute left-1 top-1/2 flex size-[44px] -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground transition-colors"
                   >
                     {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                   </button>
                 </div>
+                {fieldErrors.confirmPassword && <p id="confirmPassword-error" role="alert" className="mt-1.5 text-sm text-red-600">{fieldErrors.confirmPassword}</p>}
               </div>
+              <div className="sticky bottom-0 -mx-1 bg-card/95 px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-sm">
               <Button
                 type="submit"
                 disabled={isLoading}
-                className={`w-full py-4 btn-primary font-semibold text-lg rounded-xl transition-all duration-300 ${isLoading ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-lg hover:shadow-primary/25 hover:-translate-y-0.5'
+                className={`w-full min-h-[52px] py-4 btn-primary font-semibold text-lg rounded-xl transition-all duration-300 ${isLoading ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-lg hover:shadow-primary/25 hover:-translate-y-0.5'
                   }`}
               >
                 {isLoading ? (
@@ -265,6 +321,7 @@ const SignupPage = () => {
                   userType === 'seeker' ? 'הצטרפו כמחפשי עבודה' : 'הצטרפו כמעסיק'
                 )}
               </Button>
+              </div>
             </form>
             {/* Social Login */}
             <div className="space-y-3 mb-6">
@@ -290,28 +347,18 @@ const SignupPage = () => {
             <div className="text-center mb-6">
               <p className="text-sm text-muted-foreground">
                 כבר יש לכם חשבון?{' '}
-                <button
-                  className="text-secondary hover:text-secondary/80 font-medium transition-colors underline"
-                >
-                  <Link to={Routes.login}>
-                    התחברו כאן
-                  </Link>
-                </button>
+                <Link to={Routes.login} className="inline-flex min-h-[44px] items-center px-1 text-secondary hover:text-secondary/80 font-medium transition-colors underline">
+                  התחברו כאן
+                </Link>
               </p>
             </div>
 
             {/* Back to Homepage */}
             <div className="text-center">
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className="text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center gap-2 mx-auto py-2 px-4 rounded-lg hover:bg-muted/50"
-              >
+              <Link to="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors inline-flex min-h-[44px] items-center justify-center gap-2 mx-auto px-4 rounded-lg hover:bg-muted/50">
                 <ArrowRight className="w-4 h-4" />
-                <Link to="/">
-                  חזרה לעמוד הראשי
-                </Link>
-              </motion.button>
+                חזרה לעמוד הראשי
+              </Link>
             </div>
           </Card>
 
