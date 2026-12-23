@@ -9,7 +9,10 @@
   /* Mobile bottom navigation height, including the iPhone home
      indicator area. Layout reserves exactly this much space and
      full-height screens (chat) subtract it from 100dvh. */
-  --mobile-nav-height: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  --mobile-nav-height: calc(64px + env(safe-area-inset-bottom, 0px));
+  /* Mobile top bar (logo + screen name), incl. the notch area.
+     Full-height screens (chat) subtract this too. */
+  --mobile-header-height: calc(56px + env(safe-area-inset-top, 0px));
   /* Jobox Brand Colors - Light Mode */
   --background: #eaeaea;
   --foreground: #252a34;
@@ -17,18 +20,22 @@
   --card-foreground: #252a34;
   --popover: #ffffff;
   --popover-foreground: #252a34;
-  --primary: #ff2e63;
+  /* Darkened brand pink/turquoise so white text and coloured text
+     pass WCAG AA (white on #ff2e63 was 3.61:1, on #08d9d6 1.76:1).
+     The bright originals remain as --color-jobox-* for decoration. */
+  --primary: #d81b4e;
   --primary-foreground: #ffffff;
-  --secondary: #08d9d6;
+  --secondary: #067a78;
   --secondary-foreground: #ffffff;
   --muted: #f5f5f5;
-  --muted-foreground: #6b7280;
+  --muted-foreground: #5b6472;
   --accent: #f8fafc;
   --accent-foreground: #252a34;
-  --destructive: #ef4444;
+  --destructive: #dc2626;
   --destructive-foreground: #ffffff;
   --border: rgba(37, 42, 52, 0.1);
-  --input: transparent;
+  /* Visible field border (was transparent: fields looked borderless) */
+  --input: #8a94a6;
   --input-background: #ffffff;
   --switch-background: #d1d5db;
   --font-weight-light: 300;
@@ -37,7 +44,7 @@
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
   --font-weight-extrabold: 800;
-  --ring: #ff2e63;
+  --ring: #d81b4e;
   --chart-1: #ff2e63;
   --chart-2: #08d9d6;
   --chart-3: #6b7280;
@@ -46,12 +53,12 @@
   --radius: 0.75rem;
   --sidebar: #ffffff;
   --sidebar-foreground: #252a34;
-  --sidebar-primary: #ff2e63;
+  --sidebar-primary: #d81b4e;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #f8fafc;
   --sidebar-accent-foreground: #252a34;
   --sidebar-border: rgba(37, 42, 52, 0.1);
-  --sidebar-ring: #ff2e63;
+  --sidebar-ring: #d81b4e;
 }
 
 .dark {
@@ -62,21 +69,21 @@
   --card-foreground: #eaeaea;
   --popover: #2d3748;
   --popover-foreground: #eaeaea;
-  --primary: #ff2e63;
+  --primary: #d81b4e;
   --primary-foreground: #ffffff;
-  --secondary: #08d9d6;
+  --secondary: #067a78;
   --secondary-foreground: #ffffff;
   --muted: #374151;
-  --muted-foreground: #9ca3af;
+  --muted-foreground: #b3bcc9;
   --accent: #374151;
   --accent-foreground: #eaeaea;
-  --destructive: #ef4444;
+  --destructive: #dc2626;
   --destructive-foreground: #ffffff;
   --border: rgba(234, 234, 234, 0.1);
-  --input: #374151;
+  --input: #7d8aa0;
   --input-background: #374151;
   --switch-background: #4b5563;
-  --ring: #ff2e63;
+  --ring: #ff5c85;
   --chart-1: #ff2e63;
   --chart-2: #08d9d6;
   --chart-3: #9ca3af;
@@ -84,12 +91,12 @@
   --chart-5: #8b5cf6;
   --sidebar: #1f2937;
   --sidebar-foreground: #eaeaea;
-  --sidebar-primary: #ff2e63;
+  --sidebar-primary: #d81b4e;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #374151;
   --sidebar-accent-foreground: #eaeaea;
   --sidebar-border: rgba(234, 234, 234, 0.1);
-  --sidebar-ring: #ff2e63;
+  --sidebar-ring: #ff5c85;
 }
 
 @theme inline {
@@ -269,7 +276,7 @@ html {
 
 /* Enhanced focus styles for accessibility - Jobox Brand */
 :focus-visible {
-  outline: 2px solid var(--color-jobox-pink);
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
   box-shadow: 0 0 0 4px rgba(255, 46, 99, 0.1);
 }
@@ -328,14 +335,14 @@ html {
 
 /* Jobox Button System */
 .btn-primary {
-  background: var(--color-jobox-pink);
+  background: var(--primary);
   color: white;
   border: none;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .btn-primary:hover {
-  background: #e6296b;
+  background: #c21847;
   transform: translateY(-2px);
   box-shadow:
     0 10px 25px -5px rgba(255, 46, 99, 0.3),
@@ -343,14 +350,14 @@ html {
 }
 
 .btn-secondary {
-  background: var(--color-jobox-turquoise);
+  background: var(--secondary);
   color: white;
   border: none;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .btn-secondary:hover {
-  background: #07c7c4;
+  background: #056664;
   transform: translateY(-2px);
   box-shadow:
     0 10px 25px -5px rgba(8, 217, 214, 0.3),
@@ -365,7 +372,7 @@ html {
 }
 
 .btn-outline:hover {
-  background: var(--color-jobox-pink);
+  background: var(--primary);
   color: white;
   border-color: var(--color-jobox-pink);
   transform: translateY(-1px);
@@ -489,7 +496,7 @@ html {
 }
 
 .step-number-secondary {
-  background: var(--color-jobox-turquoise);
+  background: var(--secondary);
   box-shadow: 0 4px 12px rgba(8, 217, 214, 0.3);
 }
 
@@ -566,34 +573,46 @@ html {
   background-clip: text;
 }
 
+/* These duplicate Tailwind's generated utilities, so they must use
+   the same accessible tokens (not the bright decorative brand hues). */
 .text-primary {
-  color: var(--color-jobox-pink);
+  color: var(--primary);
 }
 
 .text-secondary {
+  color: var(--secondary);
+}
+
+/* On dark backgrounds the darkened tokens are too dark as text;
+   use brighter tints there (buttons keep the darkened bg + white). */
+.dark .text-primary {
+  color: #ff7aa2;
+}
+
+.dark .text-secondary {
   color: var(--color-jobox-turquoise);
 }
 
 .bg-primary {
-  background-color: var(--color-jobox-pink);
+  background-color: var(--primary);
 }
 
 .bg-secondary {
-  background-color: var(--color-jobox-turquoise);
+  background-color: var(--secondary);
 }
 
 .border-primary {
-  border-color: var(--color-jobox-pink);
+  border-color: var(--primary);
 }
 
 .border-secondary {
-  border-color: var(--color-jobox-turquoise);
+  border-color: var(--secondary);
 }
 
 /* Icon containers */
 .icon-primary {
   background: rgba(255, 46, 99, 0.1);
-  color: var(--color-jobox-pink);
+  color: var(--primary);
   border-radius: var(--radius-lg);
   padding: 12px;
   display: inline-flex;
@@ -603,7 +622,7 @@ html {
 
 .icon-secondary {
   background: rgba(8, 217, 214, 0.1);
-  color: var(--color-jobox-turquoise);
+  color: var(--secondary);
   border-radius: var(--radius-lg);
   padding: 12px;
   display: inline-flex;

@@ -205,9 +205,9 @@ const ProfilePage = () => {
 
   if (!candidate) {
     return (
-      <div className="max-w-4xl mx-auto space-y-6 p-4">
+      <div className="max-w-4xl mx-auto space-y-6">
         <Card>
-          <CardContent className="p-6 text-center space-y-4">
+          <CardContent className="text-center space-y-4">
             <h1 className="text-2xl font-bold">
               {isDeleted ? 'הפרופיל נמחק' : 'המועמד לא נמצא'}
             </h1>
@@ -226,10 +226,10 @@ const ProfilePage = () => {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 p-4">
+    <div className="max-w-4xl mx-auto space-y-6">
       {/* Header Card */}
       <Card>
-        <CardContent className="p-6">
+        <CardContent>
           <div className="flex flex-col md:flex-row gap-6">
             <div className="flex-shrink-0 ">
               <Avatar className="w-24 h-24">
@@ -692,7 +692,7 @@ const ProfilePage = () => {
 
           {/* Privacy Notice */}
           <Card className="bg-muted/50">
-            <CardContent className="p-4">
+            <CardContent>
               <div className="flex items-start gap-2">
                 <Shield className="h-4 w-4 text-blue-500 mt-0.5" />
                 <div className="text-sm">

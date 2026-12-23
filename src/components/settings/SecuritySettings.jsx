@@ -142,7 +142,7 @@ const SecuritySettings = () => {
     <div className="space-y-6">
       {/* Security Overview */}
       <Card className="bg-gradient-to-r from-green-50 to-emerald-50">
-        <CardContent className="p-6">
+        <CardContent>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <CheckCircle className="w-6 h-6 text-green-600" />

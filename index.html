@@ -54,7 +54,7 @@
     </script>
     
     <!-- Accessibility -->
-    <meta name="theme-color" content="#2563eb" />
+    <meta name="theme-color" content="#eaeaea" />
     <meta name="color-scheme" content="light dark" />
     
     <!-- Performance hints -->
@@ -62,9 +62,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="dns-prefetch" href="//fonts.googleapis.com" />
     
-    <!-- Hebrew fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&family=Assistant:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-    
+    <!-- Rubik (the only font in use) loads from App.css; the preconnects
+         above warm up that request. Heebo/Assistant were loaded but unused. -->
+
     <!-- Critical CSS for RTL -->
     <style>
       /* Critical RTL styles to prevent layout shift */
@@ -73,7 +73,7 @@
       }
       
       body {
-        font-family: 'Heebo', 'Assistant', system-ui, -apple-system, sans-serif;
+        font-family: 'Rubik', system-ui, -apple-system, sans-serif;
         direction: rtl;
         text-align: right;
       }
@@ -96,7 +96,7 @@
         width: 40px;
         height: 40px;
         border: 4px solid #f3f4f6;
-        border-top: 4px solid #2563eb;
+        border-top: 4px solid #d81b4e;
         border-radius: 50%;
         animation: spin 1s linear infinite;
       }
@@ -111,7 +111,7 @@
         position: absolute;
         top: -40px;
         left: 6px;
-        background: #2563eb;
+        background: #d81b4e;
         color: white;
         padding: 8px;
         text-decoration: none;

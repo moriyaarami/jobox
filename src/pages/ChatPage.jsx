@@ -216,7 +216,7 @@ const ChatPage = () => {
     // tracks the dynamic viewport minus the bottom navigation (which
     // includes the safe-area inset — see Layout/App.css). Desktop keeps
     // the two-panel layout inside the normal page padding.
-    <div className="-mx-4 -my-6 md:mx-0 md:my-0 h-[calc(100dvh-var(--mobile-nav-height))] md:h-[calc(100dvh-4rem)] flex md:gap-4">
+    <div className="-mx-[16px] -my-[16px] md:mx-0 md:my-0 h-[calc(100dvh-var(--mobile-header-height)-var(--mobile-nav-height))] md:h-[calc(100dvh-48px)] flex md:gap-4">
       {/* Chat List */}
       <Card
         className={`${

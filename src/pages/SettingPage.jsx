@@ -249,7 +249,7 @@ const SettingsPage = () => {
 
       {/* Quick Actions */}
       <Card className="bg-gradient-to-r from-blue-50 to-indigo-50">
-        <CardContent className="p-6">
+        <CardContent>
           <div className="text-center space-y-4">
             <h3 className="text-lg font-semibold text-blue-900">
               זקוק לעזרה נוספת?
