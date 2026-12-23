@@ -254,7 +254,7 @@ const SettingsPage = () => {
             <AlertDialogHeader>
               <AlertDialogTitle>להתנתק מהחשבון?</AlertDialogTitle>
               <AlertDialogDescription>
-                תצא מהמערכת ותועבר למסך ההתחברות. הפרופיל והנתונים שלך יישמרו.
+                ההתנתקות תעביר אותך למסך ההתחברות. הפרופיל והנתונים שלך יישמרו.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

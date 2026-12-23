@@ -36,7 +36,7 @@ function LandedPage() {
     } */
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen overflow-x-clip bg-background text-foreground">
       {/* Navigation */}
       <motion.header
         initial={{ opacity: 0, y: -20 }}
@@ -292,7 +292,7 @@ function LandedPage() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           id="how-it-works"
-          className="how-it-works-section py-20 bg-gray-50 dark:bg-gray-800"
+          className="how-it-works-section overflow-x-clip py-20 bg-gray-50 dark:bg-gray-800"
         >
           <div className="how-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="how-header text-center mb-16">

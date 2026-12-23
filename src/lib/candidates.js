@@ -262,3 +262,16 @@ export function getCandidateProfile(id) {
     cvFileName: null,
   };
 }
+
+// One currency everywhere: shekels. Mock candidates already carry "₪";
+// onboarding stores bare ranges like "10000-15000". Normalize both to
+// "10,000-15,000 ₪" so no screen shows a $ icon next to shekels.
+export function formatSalary(salary) {
+  if (!salary) return '';
+  const cleaned = String(salary).replace(/[₪$]/g, '').trim();
+  if (!cleaned) return '';
+  const grouped = cleaned.replace(/\d{4,}/g, (n) =>
+    Number(n).toLocaleString('en-US'),
+  );
+  return `${grouped} ₪`;
+}
