@@ -24,6 +24,7 @@ import { Linkedin } from 'lucide-react'
 import { Facebook } from 'lucide-react'
 import { Twitter } from 'lucide-react'
 import { motion } from 'framer-motion';
+import heroCandidate from '@/assets/hero-candidate.svg';
 
 function LandedPage() {
 
@@ -133,12 +134,12 @@ function LandedPage() {
                 <figure className="hero-figure relative">
                   <ImageWithFallback
                     loading="eager"
-                    alt="איור של חיפוש עבודה הפוך"
+                    alt="מועמד מקבל שיחה ממעסיק שפנה אליו"
                     decoding="async"
-                    src="https://cdn.grapesjs.com/workspaces/cmfmlt6qe1g2bti1blya4nk1b/assets/af49e57b-e8a6-4bb7-b48d-8e355db2f28e__heroillustration3dv3.png"
-                    className="w-full h-auto rounded-2xl shadow-2xl"
-                    width={600}
-                    height={400}
+                    src={heroCandidate}
+                    className="w-full aspect-[16/9] object-cover rounded-2xl shadow-2xl"
+                    width={1200}
+                    height={675}
                   />
                 </figure>
               </motion.div>
@@ -463,17 +464,7 @@ function LandedPage() {
                   "מצאתי עבודה תוך שבועיים – בלי לשלוח אפילו קו״ח אחד! המעסיק פנה אליי, והרגשתי שמבינים בדיוק מה אני מחפשת."
                 </p>
                 <div className="testimonial-person flex items-center gap-4">
-                  <figure className="avatar-wrapper">
-                    <ImageWithFallback
-                    loading="lazy"
-                    decoding="async"
-                      src="https://app.grapesjs.com/api/assets/random-image?query=Israeli%20woman%20smiling%20professional%20portrait%20in%20office&w=96&h=96"
-                      alt="נועה כהן — מפתחת תוכנה"
-                      width={48}
-                      height={48}
-                      className="avatar-image w-12 h-12 rounded-full"
-                    />
-                  </figure>
+                  <div aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#ff2e63] to-[#d81b4e] text-base font-bold text-white">נ״כ</div>
                   <div>
                     <p className="person-name font-semibold">נועה כהן</p>
                     <p className="person-role text-sm text-gray-600 dark:text-gray-400">מפתחת תוכנה, סטארט-אפ טכנולוגי</p>
@@ -492,17 +483,7 @@ function LandedPage() {
                   "הצלחתי לגייס שני מפתחים בחצי מהזמן הרגיל. הפילטרים והצ'אט הפכו הכל לפשוט וממוקד."
                 </p>
                 <div className="testimonial-person flex items-center gap-4">
-                  <figure className="avatar-wrapper">
-                    <ImageWithFallback
-                    loading="lazy"
-                    decoding="async"
-                      src="https://app.grapesjs.com/api/assets/random-image?query=Israeli%20male%20founder%20portrait%20office%20smiling&w=96&h=96"
-                      alt="דוד לוי — מנהל גיוס"
-                      width={48}
-                      height={48}
-                      className="avatar-image w-12 h-12 rounded-full"
-                    />
-                  </figure>
+                  <div aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#08d9d6] to-[#067a78] text-base font-bold text-white">ד״ל</div>
                   <div>
                     <p className="person-name font-semibold">דוד לוי</p>
                     <p className="person-role text-sm text-gray-600 dark:text-gray-400">מנהל גיוס, חברת סייבר</p>

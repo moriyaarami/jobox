@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import searchIllustration from '@/assets/search-illustration.svg';
 import { Search, MapPin, Clock, Star, Loader2, CheckCircle, Eye, SlidersHorizontal, X } from 'lucide-react';
 import { formatSalary } from '@/lib/candidates';
 import { Link, useNavigate } from 'react-router-dom';
@@ -384,11 +384,16 @@ const SearchPage = () => {
             <Loader2 className="h-8 w-8 animate-spin" />
           </div>
         ) : searchResults.length === 0 ? (
-          <Alert>
-            <AlertDescription>
+          <div className="py-8 text-center">
+            <img
+              src={searchIllustration}
+              alt=""
+              className="mx-auto mb-4 w-44 h-44 max-w-full object-contain rounded-3xl"
+            />
+            <p className="text-muted-foreground">
               לא נמצאו מועמדים התואמים לקריטריונים שלכם. נסו לשנות את הפילטרים.
-            </AlertDescription>
-          </Alert>
+            </p>
+          </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {searchResults.map((candidate) => (

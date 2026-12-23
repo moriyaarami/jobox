@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Routes, getRouteProps } from '@/lib/routes';
 import { Search, Users, MessageCircle, Shield, Zap, Globe } from 'lucide-react';
-import successIllustration from '@/assets/success-illustration.png';
+import searchIllustration from '@/assets/search-illustration.svg';
 import { GetLogInStatus, SetLogInStorage } from '@/LocalStorage/logInStorage';
 import { useAuth } from '@/contexts/AuthContext';
 import LandedPage from './LandedPage';
@@ -96,9 +96,9 @@ const HomePage = () => {
         <section className="bg-muted rounded-lg p-8 text-center space-y-6">
           <div className="mb-6">
             <img
-              src={successIllustration}
-              alt="הצלחה בחיפוש עבודה"
-              className="mx-auto w-32 h-32 object-contain"
+              src={searchIllustration}
+              alt=""
+              className="mx-auto w-40 h-40 object-contain rounded-2xl"
             />
           </div>
           <h2 className="text-2xl font-bold">רוצה לדעת עוד על Jobox?</h2>
