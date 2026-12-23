@@ -151,7 +151,7 @@ const AdminPage = () => {
 
   const StatCard = ({ title, value, trend, color = 'blue' }) => (
     <Card>
-      <CardContent className="p-6">
+      <CardContent>
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm font-medium text-muted-foreground">{title}</p>
@@ -170,7 +170,7 @@ const AdminPage = () => {
   );
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
+    <div className="container mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">פאנל ניהול</h1>

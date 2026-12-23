@@ -90,10 +90,10 @@ const ProfilePageEmployer = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 p-4">
+    <div className="max-w-4xl mx-auto space-y-6">
       {/* Header Card */}
       <Card>
-        <CardContent className="p-6">
+        <CardContent>
           <div className="flex flex-col md:flex-row gap-6">
             <div className="flex-shrink-0">
               <Avatar className="w-24 h-24">

@@ -166,7 +166,7 @@ const SupportInformation = () => {
     <div className="space-y-6">
       {/* Support Contact Info */}
       <Card className="bg-gradient-to-r from-blue-50 to-indigo-50">
-        <CardContent className="p-6">
+        <CardContent>
           <div className="text-center space-y-4">
             <h3 className="text-lg font-semibold text-blue-900">
               זקוק לעזרה? אנחנו כאן בשבילך
@@ -196,7 +196,7 @@ const SupportInformation = () => {
           
           return (
             <Card key={item.id} className="hover:shadow-md transition-shadow cursor-pointer">
-              <CardContent className="p-6">
+              <CardContent>
                 <div className="flex items-center justify-between">
                   <ChevronLeft className="w-5 h-5 text-muted-foreground" />
                   
