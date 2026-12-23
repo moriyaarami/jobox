@@ -630,9 +630,28 @@ html {
   justify-content: center;
 }
 
-/* Minimal section spacing */
+/* Minimal section spacing — shorter on phones so the hero CTA is
+   reachable without a long scroll. */
 .section-padding {
-  padding: 6rem 0;
+  padding: 2.5rem 0;
+}
+
+@media (min-width: 768px) {
+  .section-padding {
+    padding: 6rem 0;
+  }
+}
+
+/* Anchored sections land below the sticky landing header, and x-axis
+   entrance animations never create horizontal scroll. */
+section[id],
+main[id] {
+  scroll-margin-top: 88px;
+}
+
+html,
+body {
+  overflow-x: clip;
 }
 
 .section-padding-sm {

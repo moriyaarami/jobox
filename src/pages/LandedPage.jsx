@@ -45,15 +45,15 @@ function LandedPage() {
         <div className="header-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
             <div className="flex items-center space-x-reverse space-x-4">
-              <a href="#top" className="brand-link">
+              <a href="#top" className="brand-link inline-flex min-h-[44px] items-center">
                 <span className="brand-name text-2xl font-extrabold text-gradient">Jobox</span>
               </a>
             </div>
-            <nav className="primary-navigation flex items-center space-x-reverse space-x-6">
-              <a href="#how-it-works" className="nav-link text-muted-foreground hover:text-foreground transition-colors font-medium">
+            <nav className="primary-navigation flex items-center gap-1 sm:gap-4">
+              <a href="#how-it-works" className="nav-link inline-flex min-h-[44px] items-center px-2 text-muted-foreground hover:text-foreground transition-colors font-medium">
                 איך זה עובד
               </a>
-              <a href="#testimonials" className="nav-link text-muted-foreground hover:text-foreground transition-colors font-medium">
+              <a href="#testimonials" className="nav-link hidden min-h-[44px] items-center px-2 text-muted-foreground hover:text-foreground transition-colors font-medium min-[480px]:inline-flex">
                 המלצות
               </a>
               <Button asChild className="nav-button-link text-[#6B7280] bg-transparent hover:text-foreground border-transparent hover:border-border transition-colors mx-2">
@@ -108,7 +108,7 @@ function LandedPage() {
                 >
                   <Button asChild
                     size="lg"
-                    className="primary-cta btn-primary font-medium text-lg px-8 py-4"
+                    className="primary-cta btn-primary min-h-[52px] font-medium text-lg px-8 py-4"
                   >
                     <Link to={Routes.signup} state={{ usertype: 'seeker' }} {...getRouteProps(Routes.signup)}>
                       אני מחפש עבודה
@@ -116,19 +116,12 @@ function LandedPage() {
                   </Button>
                   <Button asChild
                     size="lg"
-                    className="secondary-cta btn-secondary font-medium text-lg px-8 py-4 bg-[rgba(8,217,214,1)] text-[rgba(0,0,0,1)]"
+                    className="secondary-cta btn-secondary min-h-[52px] font-medium text-lg px-8 py-4 bg-[rgba(8,217,214,1)] text-[rgba(0,0,0,1)]"
                   >
                     <Link to={Routes.signup} state={{ usertype: 'employer' }} {...getRouteProps(Routes.signup)}>
                       אני מחפש עובדים
                     </Link>
                   </Button>
-                </motion.div>
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6 }}
-                  className="hero-social-proof flex flex-col sm:flex-row gap-6 text-sm text-gray-600 dark:text-gray-400"
-                >
                 </motion.div>
               </div>
               <motion.div
@@ -139,7 +132,9 @@ function LandedPage() {
               >
                 <figure className="hero-figure relative">
                   <ImageWithFallback
-                    alt="Hero illustration"
+                    loading="eager"
+                    alt="איור של חיפוש עבודה הפוך"
+                    decoding="async"
                     src="https://cdn.grapesjs.com/workspaces/cmfmlt6qe1g2bti1blya4nk1b/assets/af49e57b-e8a6-4bb7-b48d-8e355db2f28e__heroillustration3dv3.png"
                     className="w-full h-auto rounded-2xl shadow-2xl"
                     width={600}
@@ -470,6 +465,8 @@ function LandedPage() {
                 <div className="testimonial-person flex items-center gap-4">
                   <figure className="avatar-wrapper">
                     <ImageWithFallback
+                    loading="lazy"
+                    decoding="async"
                       src="https://app.grapesjs.com/api/assets/random-image?query=Israeli%20woman%20smiling%20professional%20portrait%20in%20office&w=96&h=96"
                       alt="נועה כהן — מפתחת תוכנה"
                       width={48}
@@ -497,6 +494,8 @@ function LandedPage() {
                 <div className="testimonial-person flex items-center gap-4">
                   <figure className="avatar-wrapper">
                     <ImageWithFallback
+                    loading="lazy"
+                    decoding="async"
                       src="https://app.grapesjs.com/api/assets/random-image?query=Israeli%20male%20founder%20portrait%20office%20smiling&w=96&h=96"
                       alt="דוד לוי — מנהל גיוס"
                       width={48}
@@ -530,7 +529,7 @@ function LandedPage() {
             </p>
             <Button asChild
               size="lg"
-              className="bg-white text-jobox-pink hover:bg-gray-100 font-medium text-lg px-8 py-4"
+              className="min-h-[52px] bg-white text-jobox-pink hover:bg-gray-100 font-medium text-lg px-8 py-4"
             >
               <Link to={Routes.signup} state={{ usertype: 'seeker' }} {...getRouteProps(Routes.signup)}>
                 צור פרופיל חינם
@@ -554,13 +553,11 @@ function LandedPage() {
                   פתחו חשבון חברה מאומת והתחילו לגייס היום.
                 </p>
               </div>
-              <button
-                className="cta-employers-button btn-secondary whitespace-nowrap"
-              >
+              <Button asChild size="lg" className="cta-employers-button btn-secondary min-h-[52px] whitespace-nowrap">
                 <Link to={Routes.signup} state={{ usertype: 'employer' }} {...getRouteProps(Routes.signup)}>
                   למדו איך זה עובד
                 </Link>
-              </button>
+              </Button>
             </div>
           </div>
         </motion.section>
@@ -582,15 +579,15 @@ function LandedPage() {
                 פלטפורמת חיפוש עבודה הפוכה – מעסיקים מחפשים אותך.
               </p>
               <div className="footer-social-links flex gap-4">
-                <a href="https://www.linkedin.com" target="_blank" rel="noopener" className="social-link text-gray-400 hover:text-blue-400 transition-colors">
+                <a href="https://www.linkedin.com" target="_blank" rel="noopener" className="social-link inline-flex size-[44px] items-center justify-center text-gray-400 hover:text-blue-400 transition-colors">
                   <Linkedin className="w-5 h-5" />
 
                 </a>
-                <a href="https://twitter.com" target="_blank" rel="noopener" className="social-link text-gray-400 hover:text-blue-400 transition-colors">
+                <a href="https://twitter.com" target="_blank" rel="noopener" className="social-link inline-flex size-[44px] items-center justify-center text-gray-400 hover:text-blue-400 transition-colors">
                   <Twitter className="w-5 h-5" />
 
                 </a>
-                <a href="https://facebook.com" target="_blank" rel="noopener" className="social-link text-gray-400 hover:text-blue-400 transition-colors">
+                <a href="https://facebook.com" target="_blank" rel="noopener" className="social-link inline-flex size-[44px] items-center justify-center text-gray-400 hover:text-blue-400 transition-colors">
                   <Facebook className="w-5 h-5" />
 
                 </a>
@@ -600,10 +597,10 @@ function LandedPage() {
             <div className="footer-nav-column">
               <h4 className="footer-nav-heading font-semibold mb-4">ניווט</h4>
               <ul className="footer-nav-list space-y-2">
-                <li><a href="#how-it-works" className="footer-nav-link text-gray-400 hover:text-white transition-colors">איך זה עובד</a></li>
-                <li><a href="#testimonials" className="footer-nav-link text-gray-400 hover:text-white transition-colors">המלצות</a></li>
-                <li><a href="#cta" className="footer-nav-link text-gray-400 hover:text-white transition-colors">מחירים</a></li>
-                <li><a href="#top" className="footer-nav-link text-gray-400 hover:text-white transition-colors">עלינו</a></li>
+                <li><a href="#how-it-works" className="footer-nav-link inline-flex min-h-[44px] items-center text-gray-400 hover:text-white transition-colors">איך זה עובד</a></li>
+                <li><a href="#testimonials" className="footer-nav-link inline-flex min-h-[44px] items-center text-gray-400 hover:text-white transition-colors">המלצות</a></li>
+                <li><a href="#cta" className="footer-nav-link inline-flex min-h-[44px] items-center text-gray-400 hover:text-white transition-colors">מחירים</a></li>
+                <li><a href="#top" className="footer-nav-link inline-flex min-h-[44px] items-center text-gray-400 hover:text-white transition-colors">עלינו</a></li>
 
               </ul>
             </div>
@@ -611,10 +608,10 @@ function LandedPage() {
             <div className="footer-support-column">
               <h4 className="footer-support-heading font-semibold mb-4">תמיכה</h4>
               <ul className="footer-support-list space-y-2">
-                <li><a href="mailto:support@jobox.example" className="footer-support-link text-gray-400 hover:text-white transition-colors">מרכז עזרה</a></li>
-                <li><a href="mailto:hello@jobox.example" className="footer-support-link text-gray-400 hover:text-white transition-colors">צור קשר</a></li>
-                <li><a href="mailto:faq@jobox.example" className="footer-support-link text-gray-400 hover:text-white transition-colors">שאלות נפוצות</a></li>
-                <li><a href="mailto:report@jobox.example" className="footer-support-link text-gray-400 hover:text-white transition-colors">דווח על בעיה</a></li>
+                <li><a href="mailto:support@jobox.example" className="footer-support-link inline-flex min-h-[44px] items-center text-gray-400 hover:text-white transition-colors">מרכז עזרה</a></li>
+                <li><a href="mailto:hello@jobox.example" className="footer-support-link inline-flex min-h-[44px] items-center text-gray-400 hover:text-white transition-colors">צור קשר</a></li>
+                <li><a href="mailto:faq@jobox.example" className="footer-support-link inline-flex min-h-[44px] items-center text-gray-400 hover:text-white transition-colors">שאלות נפוצות</a></li>
+                <li><a href="mailto:report@jobox.example" className="footer-support-link inline-flex min-h-[44px] items-center text-gray-400 hover:text-white transition-colors">דווח על בעיה</a></li>
               </ul>
             </div>
 
