@@ -129,37 +129,10 @@ const SettingsPage = () => {
   return (
 
     <div className="max-w-6xl mx-auto space-y-6">
-       <div className="text-center space-y-4">
-            <h1 className="text-3xl font-bold">הגדרות</h1>
-           <AlertDialog>
-             <AlertDialogTrigger asChild>
-               <Button size="lg" variant="destructive">
-                 התנתק
-               </Button>
-             </AlertDialogTrigger>
-             <AlertDialogContent>
-               <AlertDialogHeader>
-                 <AlertDialogTitle>להתנתק מהחשבון?</AlertDialogTitle>
-                 <AlertDialogDescription>
-                   תצא מהמערכת ותועבר למסך ההתחברות. הפרופיל והנתונים שלך יישמרו.
-                 </AlertDialogDescription>
-               </AlertDialogHeader>
-               <AlertDialogFooter>
-                 <AlertDialogCancel>ביטול</AlertDialogCancel>
-                 <AlertDialogAction
-                   onClick={handleLogout}
-                   className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                 >
-                   התנתק
-                 </AlertDialogAction>
-               </AlertDialogFooter>
-             </AlertDialogContent>
-           </AlertDialog>
-        </div>
       {/* Header */}
       <Card>
         <CardHeader>
-          <div className="flex justify-between items-start">
+          <div className="flex flex-wrap justify-between items-start gap-3">
             <div className="text-right">
               <CardTitle className="text-2xl flex items-center gap-2 justify-end">
                 <Settings className="w-6 h-6" />
@@ -177,7 +150,7 @@ const SettingsPage = () => {
                {/*  {getAccountStatusBadge(currentUser.accountStatus)} */}
               </div>
               <div className="text-sm text-muted-foreground">
-                {currentUser.email && <p dir="ltr">{currentUser.email}</p>}
+                {currentUser.email && <p dir="ltr" className="max-w-[220px] truncate text-left">{currentUser.email}</p>}
                 <p>{getUserTypeLabel(currentUser.userType)}</p>
                 {currentUser.memberSince && (
                   <p>חבר מאז: {new Date(currentUser.memberSince).toLocaleDateString('he-IL')}</p>
@@ -200,14 +173,14 @@ const SettingsPage = () => {
 
       {/* Main Settings Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 h-auto">
+        <TabsList className="flex h-auto w-full justify-start gap-1 overflow-x-auto md:grid md:grid-cols-4">
           {tabsConfig.map((tab) => {
             const IconComponent = tab.icon;
             return (
               <TabsTrigger
                 key={tab.id}
                 value={tab.id}
-                className={`flex flex-col items-center gap-2 p-4 h-auto ${
+                className={`flex min-h-[44px] shrink-0 flex-row items-center gap-2 px-3 py-2 md:flex-col md:p-4 ${
                   tab.dangerous ? 'data-[state=active]:bg-red-50 data-[state=active]:text-red-700' : ''
                 }`}
               >
@@ -228,20 +201,14 @@ const SettingsPage = () => {
           const ComponentToRender = tab.component;
           return (
             <TabsContent key={tab.id} value={tab.id} className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-right">
-                    <tab.icon className={`w-5 h-5 ${tab.dangerous ? 'text-red-600' : ''}`} />
-                    {tab.label}
-                  </CardTitle>
-                  <p className="text-muted-foreground text-right">
-                    {tab.description}
-                  </p>
-                </CardHeader>
-                <CardContent>
-                  <ComponentToRender {...tab.props} />
-                </CardContent>
-              </Card>
+              <div>
+                <h2 className="flex items-center gap-2 text-lg font-semibold">
+                  <tab.icon className={`w-5 h-5 ${tab.dangerous ? 'text-red-600' : ''}`} />
+                  {tab.label}
+                </h2>
+                <p className="text-muted-foreground">{tab.description}</p>
+              </div>
+              <ComponentToRender {...tab.props} />
             </TabsContent>
           );
         })}
@@ -260,7 +227,7 @@ const SettingsPage = () => {
                 onClick={() => setActiveTab('support')}
                 className="border-blue-300 text-blue-700 hover:bg-blue-50"
               >
-                <HelpCircle className="w-4 h-4 ml-2" />
+                <HelpCircle className="w-4 h-4" />
                 מרכז העזרה
               </Button>
               <Button 
@@ -275,13 +242,41 @@ const SettingsPage = () => {
         </CardContent>
       </Card>
 
+      {/* Logout lives at the end, not as a big red button up top. */}
+      <div className="flex justify-center pt-2">
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button variant="outline" className="min-h-[44px] text-destructive hover:bg-destructive/10">
+              התנתק מהחשבון
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>להתנתק מהחשבון?</AlertDialogTitle>
+              <AlertDialogDescription>
+                תצא מהמערכת ותועבר למסך ההתחברות. הפרופיל והנתונים שלך יישמרו.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>ביטול</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={handleLogout}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
+                התנתק
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>
+
       {/* Footer Info */}
       <div className="text-center text-sm text-muted-foreground py-4">
         <p>
           הגדרות אלו חלות על החשבון שלך בפלטפורמת Jobox. 
           לשאלות נוספות, <button 
             onClick={() => setActiveTab('support')} 
-            className="text-blue-600 hover:underline"
+            className="inline-flex min-h-[44px] items-center px-1 text-secondary underline"
           >
             צור קשר עמנו
           </button>.

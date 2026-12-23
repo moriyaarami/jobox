@@ -125,3 +125,37 @@ export function filterCandidates(candidates, filters = EMPTY_FILTERS) {
   results.sort((a, b) => (b.matchScore || 0) - (a.matchScore || 0));
   return results;
 }
+
+// --- Active-filter chips (mobile search UI) ---
+// One chip per active filter, labelled the way the user picked it, so the
+// collapsed filter panel can show what is on and each chip can remove
+// exactly its own filter.
+export function activeFilterChips(filters = EMPTY_FILTERS) {
+  const f = { ...EMPTY_FILTERS, ...filters };
+  const chips = [];
+  if (f.keywords) chips.push({ key: 'keywords', label: f.keywords });
+  if (f.location) chips.push({ key: 'location', label: f.location });
+  if (f.experience) chips.push({ key: 'experience', label: `${f.experience}+ שנים` });
+  if (f.salary) {
+    const option = SALARY_FILTER_OPTIONS.find((o) => o.value === f.salary);
+    chips.push({ key: 'salary', label: option ? option.label : f.salary });
+  }
+  if (f.workType) chips.push({ key: 'workType', label: f.workType });
+  if (f.availability) chips.push({ key: 'availability', label: f.availability });
+  for (const skill of f.skills || []) {
+    chips.push({ key: `skills:${skill}`, label: skill });
+  }
+  return chips;
+}
+
+/** Filters with one chip's filter cleared; input is not mutated. */
+export function removeFilter(filters, chipKey) {
+  const next = { ...EMPTY_FILTERS, ...filters, skills: [...(filters?.skills || [])] };
+  if (chipKey.startsWith('skills:')) {
+    const skill = chipKey.slice('skills:'.length);
+    next.skills = next.skills.filter((s) => s !== skill);
+  } else if (chipKey in EMPTY_FILTERS) {
+    next[chipKey] = EMPTY_FILTERS[chipKey];
+  }
+  return next;
+}

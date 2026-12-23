@@ -133,7 +133,7 @@ const ProfilePageEmployer = () => {
             <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
               <DialogTrigger asChild>
                 <Button className="flex-1 sm:flex-none">
-                  <Edit3 className="ml-2 h-4 w-4" />
+                  <Edit3 className="h-4 w-4" />
                   עריכת פרטים
                 </Button>
               </DialogTrigger>
@@ -287,7 +287,7 @@ const ProfilePageEmployer = () => {
             <AlertDialog>
              {/*  <AlertDialogTrigger asChild>
                 <Button variant="destructive" className="flex-1 sm:flex-none">
-                  <Trash2 className="ml-2 h-4 w-4" />
+                  <Trash2 className="h-4 w-4" />
                   מחק פרופיל
                 </Button>
               </AlertDialogTrigger> */}

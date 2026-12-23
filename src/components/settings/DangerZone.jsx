@@ -222,7 +222,7 @@ const DangerZone = () => {
           
           <div className="flex justify-between items-center p-4 bg-blue-50 rounded-lg">
             <Button onClick={handleDownloadData} variant="outline">
-              <Download className="w-4 h-4 ml-2" />
+              <Download className="w-4 h-4" />
               הורד נתונים
             </Button>
             <div className="text-right">
@@ -271,7 +271,7 @@ const DangerZone = () => {
             variant="outline"
             className="w-full border-yellow-300 text-yellow-700 hover:bg-yellow-50"
           >
-            <Pause className="w-4 h-4 ml-2" />
+            <Pause className="w-4 h-4" />
             השבת חשבון זמנית
           </Button>
         </CardContent>
@@ -306,7 +306,7 @@ const DangerZone = () => {
             variant="destructive"
             className="w-full"
           >
-            <Trash2 className="w-4 h-4 ml-2" />
+            <Trash2 className="w-4 h-4" />
             מחק חשבון לצמיתות
           </Button>
         </CardContent>

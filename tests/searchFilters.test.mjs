@@ -4,8 +4,10 @@ import assert from 'node:assert/strict';
 import { CANDIDATES } from '../src/lib/candidates.js';
 import {
   EMPTY_FILTERS,
+  activeFilterChips,
   filterCandidates,
   parseSalaryRange,
+  removeFilter,
   salaryMatches,
 } from '../src/lib/searchFilters.js';
 
@@ -93,4 +95,38 @@ test('existing filters still work: keywords, location, experience, workType, ski
   assert.deepEqual(ids(filterCandidates(CANDIDATES, { experience: '7' })), ['1', '5']);
   assert.deepEqual(ids(filterCandidates(CANDIDATES, { workType: 'מרחוק' })), ['2', '6']);
   assert.deepEqual(ids(filterCandidates(CANDIDATES, { skills: ['Python'] })), ['1', '3']);
+});
+
+test('activeFilterChips labels each active filter and skips empty ones', () => {
+  assert.deepEqual(activeFilterChips(EMPTY_FILTERS), []);
+  const chips = activeFilterChips({
+    ...EMPTY_FILTERS,
+    keywords: 'React',
+    location: 'תל אביב',
+    experience: '3',
+    salary: '20000-30000',
+    workType: 'היברידי',
+    availability: 'זמין מיידית',
+    skills: ['Node.js'],
+  });
+  assert.deepEqual(chips, [
+    { key: 'keywords', label: 'React' },
+    { key: 'location', label: 'תל אביב' },
+    { key: 'experience', label: '3+ שנים' },
+    { key: 'salary', label: '20,000-30,000 ₪' },
+    { key: 'workType', label: 'היברידי' },
+    { key: 'availability', label: 'זמין מיידית' },
+    { key: 'skills:Node.js', label: 'Node.js' },
+  ]);
+});
+
+test('removeFilter clears only the chip filter, without mutating input', () => {
+  const filters = { ...EMPTY_FILTERS, location: 'חיפה', skills: ['React', 'Vue'] };
+  const withoutLocation = removeFilter(filters, 'location');
+  assert.equal(withoutLocation.location, '');
+  assert.deepEqual(withoutLocation.skills, ['React', 'Vue']);
+  assert.deepEqual(removeFilter(filters, 'skills:React').skills, ['Vue']);
+  assert.equal(filters.location, 'חיפה');
+  assert.deepEqual(filters.skills, ['React', 'Vue']);
+  assert.deepEqual(removeFilter(filters, 'nope'), { ...filters, skills: ['React', 'Vue'] });
 });

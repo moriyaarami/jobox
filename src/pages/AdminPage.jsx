@@ -158,7 +158,7 @@ const AdminPage = () => {
             <p className="text-2xl font-bold">{value}</p>
             {trend && (
               <p className="text-xs text-muted-foreground">
-                <TrendingUp className="h-3 w-3 inline ml-1" />
+                <TrendingUp className="h-3 w-3 inline" />
                 {trend}% מהחודש הקודם
               </p>
             )}
@@ -178,7 +178,7 @@ const AdminPage = () => {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => handleExportData('users')}>
-            <Download className="h-4 w-4 ml-2" />
+            <Download className="h-4 w-4" />
             ייצא נתונים
           </Button>
         </div>
@@ -299,7 +299,7 @@ const AdminPage = () => {
                     <div className="flex gap-2">
                       {user.status === 'pending_verification' && (
                         <Button size="sm" onClick={() => handleVerifyUser(user.id)} disabled={loading}>
-                          <CheckCircle className="h-4 w-4 ml-1" />
+                          <CheckCircle className="h-4 w-4" />
                           אמת
                         </Button>
                       )}
@@ -307,7 +307,7 @@ const AdminPage = () => {
                         <Dialog>
                           <DialogTrigger asChild>
                             <Button size="sm" variant="destructive">
-                              <Ban className="h-4 w-4 ml-1" />
+                              <Ban className="h-4 w-4" />
                               השעה
                             </Button>
                           </DialogTrigger>
@@ -327,7 +327,7 @@ const AdminPage = () => {
                       )}
                       {user.status === 'suspended' && (
                         <Button size="sm" onClick={() => handleReactivateUser(user.id)} disabled={loading}>
-                          <Play className="h-4 w-4 ml-1" />
+                          <Play className="h-4 w-4" />
                           הפעל מחדש
                         </Button>
                       )}
@@ -360,7 +360,7 @@ const AdminPage = () => {
                       <Dialog>
                         <DialogTrigger asChild>
                           <Button size="sm">
-                            <CheckCircle className="h-4 w-4 ml-1" />
+                            <CheckCircle className="h-4 w-4" />
                             פתור דיווח
                           </Button>
                         </DialogTrigger>
@@ -397,7 +397,7 @@ const AdminPage = () => {
             <Dialog>
               <DialogTrigger asChild>
                 <Button>
-                  <Plus className="h-4 w-4 ml-2" />
+                  <Plus className="h-4 w-4" />
                   הוסף פרסומת
                 </Button>
               </DialogTrigger>
@@ -474,18 +474,18 @@ const AdminPage = () => {
                   <div className="flex gap-2">
                     {ad.status === 'active' && (
                       <Button size="sm" variant="outline" onClick={() => handleUpdateAdStatus(ad.id, 'paused')}>
-                        <Pause className="h-4 w-4 ml-1" />
+                        <Pause className="h-4 w-4" />
                         השהה
                       </Button>
                     )}
                     {ad.status === 'paused' && (
                       <Button size="sm" onClick={() => handleUpdateAdStatus(ad.id, 'active')}>
-                        <Play className="h-4 w-4 ml-1" />
+                        <Play className="h-4 w-4" />
                         הפעל
                       </Button>
                     )}
                     <Button size="sm" variant="destructive" onClick={() => handleDeleteAd(ad.id)}>
-                      <Trash2 className="h-4 w-4 ml-1" />
+                      <Trash2 className="h-4 w-4" />
                       מחק
                     </Button>
                   </div>

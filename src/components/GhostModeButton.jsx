@@ -42,7 +42,7 @@ export default function GhostModeButton({
       aria-live="polite"
       disabled={disabled}
       className={cn(
-        "group relative inline-flex items-center gap-2 select-none rounded-2xl border transition-all",
+        "group relative inline-flex min-h-[44px] max-w-full flex-wrap items-center justify-center gap-2 select-none rounded-2xl border transition-all",
         "shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
         mode === "active"
           ? "bg-white border-gray-200 hover:bg-gray-50 focus-visible:ring-emerald-500"
@@ -68,21 +68,21 @@ export default function GhostModeButton({
         )}
       </motion.span>
 
-      <span className="font-medium">
-        {mode === "active" ? "Active" : "Ghost"}
+      <span className="font-medium whitespace-nowrap">
+        {mode === "active" ? "גלוי" : "מוסתר"}
       </span>
 
       <span
         className={cn(
-          "ml-1 rounded-full px-2 py-0.5 text-xs font-semibold",
+          "rounded-full px-2 py-0.5 text-center text-xs font-semibold whitespace-normal",
           mode === "active" ? "bg-emerald-100 text-emerald-700" : "bg-purple-400/20 text-purple-100"
         )}
       >
-        {mode === "active" ? "Visible to Employers" : "Hidden from Employers"}
+        {mode === "active" ? "נראה למעסיקים" : "מוסתר ממעסיקים"}
       </span>
 
       {mode === "ghost" && (
-        <Shield aria-hidden className="ml-1 h-4 w-4 opacity-70" />
+        <Shield aria-hidden className="h-4 w-4 shrink-0 opacity-70" />
       )}
     </button>
   );

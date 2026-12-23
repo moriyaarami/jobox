@@ -146,17 +146,27 @@ const SupportInformation = () => {
 
   const StarRating = ({ rating, onRatingChange, readonly = false }) => {
     return (
-      <div className="flex gap-1 justify-center">
+      <div className="flex justify-center" role="radiogroup" aria-label="דירוג">
         {[1, 2, 3, 4, 5].map((star) => (
-          <Star
+          <button
             key={star}
-            className={`w-6 h-6 cursor-pointer transition-colors ${
-              star <= rating 
-                ? 'text-yellow-400 fill-yellow-400' 
-                : 'text-gray-300 hover:text-yellow-200'
-            } ${readonly ? 'cursor-default' : ''}`}
+            type="button"
+            role="radio"
+            aria-checked={star === rating}
+            aria-label={`${star} כוכבים`}
+            disabled={readonly}
             onClick={() => !readonly && onRatingChange && onRatingChange(star)}
-          />
+            className="flex size-[44px] items-center justify-center rounded-full disabled:cursor-default"
+          >
+            <Star
+              aria-hidden="true"
+              className={`w-6 h-6 transition-colors ${
+                star <= rating
+                  ? 'text-yellow-500 fill-yellow-400'
+                  : 'text-gray-300 hover:text-yellow-200'
+              }`}
+            />
+          </button>
         ))}
       </div>
     );
@@ -224,7 +234,7 @@ const SupportInformation = () => {
                       {item.id === 'feedback' && 'שלח משוב'}
                       {!['contact', 'rating', 'feedback'].includes(item.id) && (
                         <>
-                          <ExternalLink className="w-4 h-4 ml-1" />
+                          <ExternalLink className="w-4 h-4" />
                           פתח
                         </>
                       )}
