@@ -167,8 +167,19 @@ export default function OnboardingWizard() {
   }
 
   const prevStep = () => {
+    setError('');
     if (step > 0) setStep(step - 1);
   }
+
+  // The error banner must not linger after the missing field is filled:
+  // re-validate the current step on every edit while an error is shown,
+  // so it clears (or narrows to what is still missing) immediately.
+  useEffect(() => {
+    if (!error) return;
+    const profile = usertype === 'employer' ? employerProfile : userProfile;
+    setError(onboardingStepError(usertype, step, profile) || '');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userProfile, employerProfile]);
 
   const handleChange = (section, e) => {
     const { name, value } = e.target;
@@ -601,9 +612,10 @@ export default function OnboardingWizard() {
                           }
                         >
                           <SelectTrigger className="text-right">
-                            <SelectValue placeholder="בחר זמינות" />
+                            <SelectValue placeholder="בחירת זמינות" />
                           </SelectTrigger>
-                          <SelectContent>
+                          {/* Opens upward so it never covers the Prev/Next footer. */}
+                          <SelectContent side="top">
                             <SelectItem value="מיידית">מיידית</SelectItem>
                             <SelectItem value="שבוע">בעוד שבוע</SelectItem>
                             <SelectItem value="שבועיים">בעוד שבועיים</SelectItem>

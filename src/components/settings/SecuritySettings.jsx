@@ -143,15 +143,15 @@ const SecuritySettings = () => {
       {/* Security Overview */}
       <Card className="bg-gradient-to-r from-green-50 to-emerald-50">
         <CardContent>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
               <CheckCircle className="w-6 h-6 text-green-600" />
               <div>
                 <h3 className="font-semibold text-green-900">החשבון שלך מאובטח</h3>
                 <p className="text-sm text-green-700">כל הגדרות האבטחה פעילות ומעודכנות</p>
               </div>
             </div>
-            <Badge variant="secondary" className="bg-green-100 text-green-800">
+            <Badge variant="secondary" className="shrink-0 bg-green-100 text-green-800">
               רמת אבטחה: גבוהה
             </Badge>
           </div>
@@ -167,7 +167,7 @@ const SecuritySettings = () => {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-gray-50 rounded-lg">
             <Button onClick={() => setPasswordDialog(true)}>
               שנה סיסמה
             </Button>
@@ -204,13 +204,13 @@ const SecuritySettings = () => {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-gray-50 rounded-lg">
             <Button onClick={() => setEmailDialog(true)}>
               שנה אימייל
             </Button>
             <div className="text-right">
               <p className="font-medium">אימייל נוכחי</p>
-              <p className="text-sm text-muted-foreground">{currentUser.email}</p>
+              <p dir="ltr" className="break-all text-right text-sm text-muted-foreground">{currentUser.email}</p>
             </div>
           </div>
 
@@ -232,7 +232,7 @@ const SecuritySettings = () => {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-gray-50 rounded-lg">
             <Button onClick={() => setPhoneDialog(true)}>
               שנה טלפון
             </Button>
@@ -289,15 +289,15 @@ const SecuritySettings = () => {
           <div className="space-y-2">
             <h4 className="font-medium text-right">פעילות אחרונה</h4>
             <div className="space-y-2 text-sm">
-              <div className="flex justify-between items-center p-2 bg-gray-50 rounded">
+              <div className="flex items-center justify-between gap-3 p-2 bg-gray-50 rounded">
                 <span className="text-muted-foreground">היום 14:30</span>
                 <span>התחברות מ-Chrome (Windows)</span>
               </div>
-              <div className="flex justify-between items-center p-2 bg-gray-50 rounded">
+              <div className="flex items-center justify-between gap-3 p-2 bg-gray-50 rounded">
                 <span className="text-muted-foreground">אתמול 09:15</span>
                 <span>התחברות מ-Safari (iPhone)</span>
               </div>
-              <div className="flex justify-between items-center p-2 bg-gray-50 rounded">
+              <div className="flex items-center justify-between gap-3 p-2 bg-gray-50 rounded">
                 <span className="text-muted-foreground">לפני 3 ימים</span>
                 <span>שינוי הגדרות פרופיל</span>
               </div>

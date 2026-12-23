@@ -7,7 +7,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Search, MapPin, DollarSign, Clock, Star, Loader2, CheckCircle, Eye, SlidersHorizontal, X } from 'lucide-react';
+import { Search, MapPin, Clock, Star, Loader2, CheckCircle, Eye, SlidersHorizontal, X } from 'lucide-react';
+import { formatSalary } from '@/lib/candidates';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   AVAILABILITY_OPTIONS,
@@ -68,8 +69,7 @@ const CandidateCard = ({ candidate }) => {
             <span className="truncate">{candidate.experience}</span>
           </span>
           <span className="flex min-w-0 items-center gap-1">
-            <DollarSign className="h-4 w-4 shrink-0" />
-            <span className="truncate">{candidate.salary}</span>
+            <span className="truncate">{formatSalary(candidate.salary)}</span>
           </span>
         </div>
 
@@ -105,12 +105,12 @@ const CandidateCard = ({ candidate }) => {
               setInterestSent(true);
             }}
           >
-            {interestSent ? 'בקשת העניין נשלחה' : 'שלח בקשת עניין'}
+            {interestSent ? 'בקשת העניין נשלחה' : 'שליחת בקשת עניין'}
           </Button>
           <Button variant="outline" className="min-h-[44px] flex-1" asChild>
             <Link to={profilePath} onClick={(e) => e.stopPropagation()}>
               <Eye className="h-4 w-4" />
-              צפה בפרופיל
+              צפייה בפרופיל
             </Link>
           </Button>
         </div>
@@ -193,25 +193,25 @@ const SearchPage = () => {
       <Card>
         <CardContent>
           <form onSubmit={handleSearch}>
-            <div className="flex gap-2">
-              <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap gap-2">
+              <div className="w-full min-w-0 sm:w-auto sm:flex-1">
                 <Label htmlFor="keywords" className="sr-only">חיפוש חופשי</Label>
                 <Input
                   id="keywords"
                   type="search"
                   enterKeyHint="search"
-                  placeholder="כישורים, תפקיד, חברה..."
+                  placeholder="כישורים, תפקיד, חברה…"
                   value={localFilters.keywords}
                   onChange={(e) => handleFilterChange('keywords', e.target.value)}
                 />
               </div>
-              <Button type="submit" disabled={loading} className="min-h-[44px] shrink-0">
+              <Button type="submit" disabled={loading} className="min-h-[44px] flex-1 shrink-0 sm:flex-none">
                 {loading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   <Search className="h-4 w-4" />
                 )}
-                חפש
+                חיפוש
               </Button>
               <Button
                 type="button"
@@ -219,7 +219,7 @@ const SearchPage = () => {
                 aria-expanded={filtersOpen}
                 aria-controls="search-filters-panel"
                 onClick={() => setFiltersOpen((open) => !open)}
-                className="min-h-[44px] shrink-0 md:hidden"
+                className="min-h-[44px] flex-1 shrink-0 md:hidden"
               >
                 <SlidersHorizontal className="h-4 w-4" />
                 פילטרים{pendingCount > 0 ? ` (${pendingCount})` : ''}
@@ -250,7 +250,7 @@ const SearchPage = () => {
                   onClick={handleClearFilters}
                   className="ms-auto inline-flex min-h-[44px] items-center px-2 text-sm font-medium text-destructive underline"
                 >
-                  נקה הכול
+                  ניקוי הכול
                 </button>
               </div>
             )}
@@ -353,30 +353,19 @@ const SearchPage = () => {
               </div>
             </div>
 
-            <div className="mt-4 flex items-center justify-between gap-3">
-              <Button type="submit" disabled={loading} className="min-h-[44px] flex-1 md:flex-none">
-                {loading ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    מחפש...
-                  </>
-                ) : (
-                  <>
-                    <Search className="h-4 w-4" />
-                    חפש עם הפילטרים
-                  </>
-                )}
-              </Button>
-              {chips.length === 0 && pendingCount > 0 && (
+            {/* One search button only (top row). Filters apply through it;
+                this row exists solely for clearing pending filters. */}
+            {chips.length === 0 && pendingCount > 0 && (
+              <div className="mt-4 flex items-center justify-end">
                 <button
                   type="button"
                   onClick={handleClearFilters}
                   className="inline-flex min-h-[44px] items-center px-2 text-sm font-medium text-destructive underline"
                 >
-                  נקה הכול
+                  ניקוי הכול
                 </button>
-              )}
-            </div>
+              </div>
+            )}
           </form>
         </CardContent>
       </Card>

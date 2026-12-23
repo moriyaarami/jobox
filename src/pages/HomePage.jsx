@@ -23,12 +23,12 @@ const HomePage = () => {
         <section className="text-center space-y-6">
 
           <h1 className="text-4xl md:text-6xl font-bold tracking-tight pt-4">
-            ברוך הבא, <span className="text-primary">{user.name}</span>!
+            שלום, <span className="text-primary">{user.name}</span>!
           </h1>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
             {user.type === 'seeker'
-              ? 'הפרופיל שלך פעיל ומעסיקים יכולים לפנות אליך. בדוק את ההודעות שלך לעדכונים.'
-              : 'ברוך הבא למערכת החיפוש שלנו. מצא את המועמדים המושלמים לחברה שלך.'
+              ? 'הפרופיל שלך פעיל ומעסיקים יכולים לפנות אליך. כדאי לבדוק את ההודעות לעדכונים.'
+              : 'ברוכים הבאים למערכת החיפוש שלנו — כאן אפשר למצוא את המועמדים המתאימים לחברה.'
             }
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -54,7 +54,7 @@ const HomePage = () => {
             {user.type === "employer" && (
               <Button size="lg" asChild className="min-h-[52px]">
                 <Link to="/search">
-                  חפש מועמדים
+                  חיפוש מועמדים
                 </Link>
               </Button>
             )}

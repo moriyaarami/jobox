@@ -23,7 +23,7 @@ const DashboardPage = () => {
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900 p-4">
       <Card className="w-full max-w-md mx-auto">
         <CardHeader>
-          <CardTitle className="text-center text-2xl font-bold">ברוך הבא, {user.name || 'משתמש'}!</CardTitle>
+          <CardTitle className="text-center text-2xl font-bold">שלום, {user.name || 'אורח/ת'}!</CardTitle>
         </CardHeader>
         <CardContent className="text-center">
           <p className="text-lg mb-6">זהו הדף הראשי שלך לאחר ההתחברות.</p>

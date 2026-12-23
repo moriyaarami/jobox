@@ -228,10 +228,11 @@ const ChatPage = () => {
           <div className="relative">
             <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
             <Input
-              type="search"
+              type="text"
+              inputMode="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="חפש שיחות..."
+              placeholder="חיפוש שיחות…"
               aria-label="חיפוש שיחות"
               enterKeyHint="search"
               className="h-[44px] pr-10 pl-10 text-[16px] bg-background border-foreground/20"

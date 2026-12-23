@@ -293,7 +293,7 @@ const ProfilePageEmployer = () => {
               </AlertDialogTrigger> */}
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>האם אתה בטוח?</AlertDialogTitle>
+                  <AlertDialogTitle>למחוק את הפרופיל?</AlertDialogTitle>
                   <AlertDialogDescription>
                     פעולה זו תמחק את הפרופיל שלך לצמיתות. לא ניתן לבטל פעולה זו.
                   </AlertDialogDescription>

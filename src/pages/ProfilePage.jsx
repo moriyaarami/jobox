@@ -11,7 +11,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { 
   MapPin, 
   Clock, 
-  DollarSign, 
   Star, 
   MessageCircle, 
   Heart,
@@ -26,7 +25,7 @@ import {
   Download
 } from 'lucide-react';
 import  GhostModeButton  from '@/components/GhostModeButton';
-import { getCandidateProfile } from '@/lib/candidates';
+import { formatSalary, getCandidateProfile } from '@/lib/candidates';
 import {
   isProfileDeleted,
   loadProfileState,
@@ -254,10 +253,11 @@ const ProfilePage = () => {
                   <Clock className="h-4 w-4" />
                   {candidate.experience}
                 </div>
-                <div className="flex items-center gap-1">
-                  <DollarSign className="h-4 w-4" />
-                  {candidate.salary}
-                </div>
+                {candidate.salary && (
+                  <div className="flex items-center gap-1">
+                    {formatSalary(candidate.salary)}
+                  </div>
+                )}
                 {/* <div className="flex items-center gap-1">
                   <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
                   {candidate.rating}
@@ -275,7 +275,7 @@ const ProfilePage = () => {
               className="flex-1 sm:flex-none"
             >
               <Heart className={`h-4 w-4 ${isInterested ? 'fill-current' : ''}`} />
-              {isInterested ? 'מעוניין' : 'סמן כמעוניין'}
+              {isInterested ? 'סומן עניין' : 'סימון עניין'}
             </Button>
             
             <Button 
@@ -291,14 +291,14 @@ const ProfilePage = () => {
               ) : (
                 <>
                   <Eye className="h-4 w-4" />
-                  בקש לראות קורות חיים
+                  בקשה לצפייה בקורות חיים
                 </>
               )}
             </Button>
             
             <Button variant="outline" className="flex-1 sm:flex-none">
               <MessageCircle className="h-4 w-4" />
-              שלח הודעה
+              שליחת הודעה
             </Button>
             
             <Button variant="ghost" size="icon" aria-label="שיתוף פרופיל">
@@ -310,10 +310,10 @@ const ProfilePage = () => {
             {/* Profile management (edit / CV) is for the owner only — never
               shown on someone else's profile. */}
           {isOwn && (
-          <div className="flex flex-wrap gap-3 mt-4 pt-4 border-t">
+          <div className="flex flex-col gap-3 mt-4 pt-4 border-t sm:flex-row sm:flex-wrap">
             <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
               <DialogTrigger asChild>
-                <Button variant="outline" className="flex-1 sm:flex-none">
+                <Button variant="outline" className="min-h-[44px] w-full sm:w-auto sm:flex-none">
                   <Edit3 className="h-4 w-4" />
                   עריכת פרטים
                 </Button>
@@ -538,10 +538,10 @@ const ProfilePage = () => {
               style={{ display: 'none' }}
             />
             
-            <Button variant="outline" onClick={triggerFileUpload} className="min-w-0 flex-1 sm:flex-none">
+            <Button variant="outline" onClick={triggerFileUpload} className="min-h-[44px] w-full min-w-0 sm:w-auto sm:flex-none">
               <Upload className="h-4 w-4 shrink-0" />
               <span className="min-w-0 truncate">
-                {cvFile ? cvFile.name : candidate.cvFileName || 'העלה קורות חיים'}
+                {cvFile ? cvFile.name : candidate.cvFileName || 'העלאת קורות חיים'}
               </span>
             </Button>
           </div>
@@ -574,6 +574,11 @@ const ProfilePage = () => {
               <CardTitle>ניסיון תעסוקתי</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
+              {candidate.experience_details.length === 0 && (
+                <p className="text-sm text-muted-foreground">
+                  עדיין לא נוסף ניסיון תעסוקתי לפרופיל.
+                </p>
+              )}
               {candidate.experience_details.map((exp, index) => (
                 <div key={index} className="border-r-2 border-primary pr-4">
                   <h4 className="font-semibold">{exp.title}</h4>
@@ -591,6 +596,11 @@ const ProfilePage = () => {
               <CardTitle>השכלה</CardTitle>
             </CardHeader>
             <CardContent>
+              {candidate.education.length === 0 && (
+                <p className="text-sm text-muted-foreground">
+                  עדיין לא נוספה השכלה לפרופיל.
+                </p>
+              )}
               {candidate.education.map((edu, index) => (
                 <div key={index}>
                   <h4 className="font-semibold">{edu.degree}</h4>

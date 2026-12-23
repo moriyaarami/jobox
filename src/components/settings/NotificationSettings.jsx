@@ -115,13 +115,14 @@ const NotificationSettings = ({ onSave }) => {
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Master toggle */}
-          <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg">
+          <div className="flex items-center justify-between gap-4 p-4 bg-blue-50 rounded-lg">
             <Switch
+              className="shrink-0"
               checked={settings.pushEnabled}
               onCheckedChange={(checked) => handleSettingChange('pushEnabled', checked)}
               id="push-master"
             />
-            <div className="text-right flex-1">
+            <div className="min-w-0 flex-1 text-right">
               <Label htmlFor="push-master" className="text-base font-semibold">
                 הפעל התראות דחיפה
               </Label>
@@ -144,7 +145,7 @@ const NotificationSettings = ({ onSave }) => {
                       onCheckedChange={(checked) => handleSettingChange(pushKey, checked)}
                       id={`push-${type.key}`}
                     />
-                    <div className="text-right flex-1">
+                    <div className="min-w-0 flex-1 text-right">
                       <div className="flex items-center gap-2 justify-end mb-1">
                         <Label htmlFor={`push-${type.key}`} className="font-medium">
                           {type.title}
@@ -167,7 +168,7 @@ const NotificationSettings = ({ onSave }) => {
               <Separator />
 
               {/* Push frequency */}
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4">
                 <Select
                   value={settings.pushFrequency}
                   onValueChange={(value) => handleSettingChange('pushFrequency', value)}
@@ -200,13 +201,14 @@ const NotificationSettings = ({ onSave }) => {
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Master toggle */}
-          <div className="flex items-center justify-between p-4 bg-green-50 rounded-lg">
+          <div className="flex items-center justify-between gap-4 p-4 bg-green-50 rounded-lg">
             <Switch
+              className="shrink-0"
               checked={settings.emailEnabled}
               onCheckedChange={(checked) => handleSettingChange('emailEnabled', checked)}
               id="email-master"
             />
-            <div className="text-right flex-1">
+            <div className="min-w-0 flex-1 text-right">
               <Label htmlFor="email-master" className="text-base font-semibold">
                 הפעל התראות אימייל
               </Label>
@@ -229,7 +231,7 @@ const NotificationSettings = ({ onSave }) => {
                       onCheckedChange={(checked) => handleSettingChange(emailKey, checked)}
                       id={`email-${type.key}`}
                     />
-                    <div className="text-right flex-1">
+                    <div className="min-w-0 flex-1 text-right">
                       <div className="flex items-center gap-2 justify-end mb-1">
                         <Label htmlFor={`email-${type.key}`} className="font-medium">
                           {type.title}
@@ -256,7 +258,7 @@ const NotificationSettings = ({ onSave }) => {
                   onCheckedChange={(checked) => handleSettingChange('emailWeeklyDigest', checked)}
                   id="email-digest"
                 />
-                <div className="text-right flex-1">
+                <div className="min-w-0 flex-1 text-right">
                   <Label htmlFor="email-digest" className="font-medium">
                     סיכום שבועי
                   </Label>
@@ -269,7 +271,7 @@ const NotificationSettings = ({ onSave }) => {
               <Separator />
 
               {/* Email frequency */}
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4">
                 <Select
                   value={settings.emailFrequency}
                   onValueChange={(value) => handleSettingChange('emailFrequency', value)}
@@ -305,13 +307,14 @@ const NotificationSettings = ({ onSave }) => {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-4">
             <Switch
+              className="shrink-0"
               checked={settings.quietHoursEnabled}
               onCheckedChange={(checked) => handleSettingChange('quietHoursEnabled', checked)}
               id="quiet-hours"
             />
-            <div className="text-right flex-1">
+            <div className="min-w-0 flex-1 text-right">
               <Label htmlFor="quiet-hours" className="font-medium">
                 הפעל שעות שקט
               </Label>
