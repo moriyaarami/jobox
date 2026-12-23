@@ -18,7 +18,7 @@ const HomePage = () => {
   const { user, isAuthenticated } = useAuth();
   if (isAuthenticated && user) {
     return (
-      <div className="space-y-12">
+      <div className="space-y-8 sm:space-y-12">
         {/* Welcome Section for Authenticated Users */}
         <section className="text-center space-y-6">
 
@@ -37,11 +37,10 @@ const HomePage = () => {
                 לוח הבקרה שלי
               </Link>
             </Button> */}
-            <Button size="lg" asChild>
+            <Button size="lg" variant={user.type === 'seeker' ? 'outline' : 'default'} asChild className="min-h-[52px]">
               <Link to="/messages">הודעות</Link>
             </Button>
-            {console.log(user.type === 'seeker')}
-            <Button size="lg" variant="outline" asChild>
+            <Button size="lg" variant={user.type === 'seeker' ? 'default' : 'outline'} asChild className="min-h-[52px]">
               {user.type === 'seeker' ? (
                 <Link to={Routes.profile(user.id)} {...getRouteProps(Routes.profile(user.id))}>
                   הפרופיל שלי
@@ -53,7 +52,7 @@ const HomePage = () => {
               )}
             </Button>
             {user.type === "employer" && (
-              <Button size="lg" variant="outline" asChild>
+              <Button size="lg" asChild className="min-h-[52px]">
                 <Link to="/search">
                   חפש מועמדים
                 </Link>
@@ -64,50 +63,33 @@ const HomePage = () => {
         </section>
 
         {/* Quick Actions for Authenticated Users */}
-        <section className={`grid ${user.type === 'seeker' ? 'md:grid-cols-2' : 'md:grid-cols-3'} gap-8`}>
-          <div className="text-center space-y-4">
-            הצעות עבודה
-          </div>
-          {/*  <div className="text-center space-y-4">
-            <div className="mx-auto w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
-              <Users className="h-6 w-6 text-primary" />
-            </div>
-            <h3 className="text-xl font-semibold">הפרופיל שלי</h3>
-            <p className="text-muted-foreground">
-              עדכן את הפרטים שלך ושפר את הנראות שלך למעסיקים
-            </p>
-            <Button variant="outline" asChild>
-              <Link to={Routes.profile(user.id)}>צפה בפרופיל</Link>
-            </Button>
-          </div>
-          
-          <div className="text-center space-y-4">
-            <div className="mx-auto w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+        <section className="mx-auto w-full max-w-2xl rounded-xl border bg-card p-6 text-center shadow-sm">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10">
+            {user.type === 'seeker' ? (
               <MessageCircle className="h-6 w-6 text-primary" />
-            </div>
-            <h3 className="text-xl font-semibold">הודעות</h3>
-            <p className="text-muted-foreground">
-              בדוק הודעות חדשות ופניות ממעסיקים
-            </p>
-            <Button variant="outline" asChild>
-              <Link to="/messages">הודעות</Link>
-            </Button>
+            ) : (
+              <Search className="h-6 w-6 text-primary" />
+            )}
           </div>
-          {user.type === 'employer' && (
-    <div className="text-center space-y-4">
-              <div className="mx-auto w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
-                <Search className="h-6 w-6 text-primary" />
-              </div>
-              <h3 className="text-xl font-semibold">חיפוש</h3>
-              <p className="text-muted-foreground">
-                {user.type === 'seeker' ? 'חפש משרות פתוחות' : 'חפש מועמדים מתאימים'}
-              </p>
-              <Button variant="outline" asChild>
-                <Link to="/search">התחל חיפוש</Link>
-              </Button>
-            </div> 
-          )} */}
-
+          <h2 className="mb-2 text-xl font-semibold">
+            {user.type === 'seeker' ? 'הצעות עבודה' : 'מועמדים חדשים'}
+          </h2>
+          <p className="mx-auto mb-5 max-w-md text-muted-foreground">
+            {user.type === 'seeker'
+              ? 'עדיין אין הצעות חדשות. ככל שהפרופיל שלך מלא ומעודכן יותר, כך מעסיקים ימצאו אותך מהר יותר.'
+              : 'עדיין לא חיפשת מועמדים. התחל חיפוש כדי לראות מי מתאים למשרות שלך.'}
+          </p>
+          {user.type === 'seeker' ? (
+            <Button size="lg" asChild className="min-h-[52px] w-full sm:w-auto">
+              <Link to={Routes.profile(user.id)} {...getRouteProps(Routes.profile(user.id))}>
+                עדכון הפרופיל שלי
+              </Link>
+            </Button>
+          ) : (
+            <Button size="lg" asChild className="min-h-[52px] w-full sm:w-auto">
+              <Link to="/search">חיפוש מועמדים</Link>
+            </Button>
+          )}
         </section>
 
         {/* Info Section */}

@@ -19,13 +19,13 @@ const NotFoundPage = () => {
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Button asChild>
               <Link to={Routes.home} {...getRouteProps(Routes.home)}>
-                <Home className="ml-2 h-4 w-4" />
+                <Home className="h-4 w-4" />
                 חזרה לדף הבית
               </Link>
             </Button>
             <Button variant="outline" asChild>
               <Link to={Routes.search} {...getRouteProps(Routes.search)}>
-                <Search className="ml-2 h-4 w-4" />
+                <Search className="h-4 w-4" />
                 חיפוש משרות
               </Link>
             </Button>

@@ -371,10 +371,17 @@ const NotificationSettings = ({ onSave }) => {
         </CardContent>
       </Card>
 
-      {/* Save Button */}
+      {/* Sticky save bar: appears the moment something changes, with a
+          warning, instead of hiding at the bottom of a long form. */}
       {hasChanges && (
-        <div className="flex justify-center">
-          <Button onClick={handleSave} className="bg-blue-600 hover:bg-blue-700">
+        <div
+          role="alert"
+          className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg"
+        >
+          <p className="text-sm font-medium text-amber-900">
+            יש שינויים שלא נשמרו בהגדרות ההתראות
+          </p>
+          <Button onClick={handleSave} className="min-h-[44px]">
             שמור הגדרות התראות
           </Button>
         </div>

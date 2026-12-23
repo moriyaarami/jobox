@@ -127,7 +127,7 @@ const BillingPage = () => {
             </SelectContent>
           </Select>
           <Button variant="outline">
-            <Download className="ml-2 h-4 w-4" />
+            <Download className="h-4 w-4" />
             ייצא דוח
           </Button>
         </div>
@@ -298,15 +298,15 @@ const BillingPage = () => {
             </CardHeader>
             <CardContent className="space-y-2">
               <Button variant="outline" className="w-full justify-start">
-                <Calendar className="ml-2 h-4 w-4" />
+                <Calendar className="h-4 w-4" />
                 הגדר תזכורות תשלום
               </Button>
               <Button variant="outline" className="w-full justify-start">
-                <Download className="ml-2 h-4 w-4" />
+                <Download className="h-4 w-4" />
                 הורד דוח שנתי
               </Button>
               <Button variant="outline" className="w-full justify-start">
-                <CreditCard className="ml-2 h-4 w-4" />
+                <CreditCard className="h-4 w-4" />
                 עדכן פרטי תשלום
               </Button>
             </CardContent>

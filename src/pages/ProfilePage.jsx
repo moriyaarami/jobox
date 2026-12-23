@@ -8,7 +8,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { 
   MapPin, 
   Clock, 
@@ -22,7 +21,6 @@ import {
   Shield,
   Verified,
   Edit3,
-  Trash2,
   Upload,
   FileText,
   Download
@@ -30,7 +28,6 @@ import {
 import  GhostModeButton  from '@/components/GhostModeButton';
 import { getCandidateProfile } from '@/lib/candidates';
 import {
-  deleteProfile,
   isProfileDeleted,
   loadProfileState,
   resolveProfile,
@@ -110,15 +107,6 @@ const ProfilePage = () => {
     setCandidate(updated);
     setEditForm(updated);
     setIsEditDialogOpen(false);
-  };
-
-  const handleDelete = () => {
-    // Demo only: the deletion is remembered in localStorage, so the
-    // profile stays deleted after a refresh (no backend to delete from).
-    deleteProfile(localStorage, candidate.id);
-    setCandidate(null);
-    setEditForm(null);
-    setIsDeleted(true);
   };
 
   const handleInputChange = (field, value) => {
@@ -231,23 +219,24 @@ const ProfilePage = () => {
       <Card>
         <CardContent>
           <div className="flex flex-col md:flex-row gap-6">
-            <div className="flex-shrink-0 ">
+            <div className="flex shrink-0 flex-col items-center md:items-start">
               <Avatar className="w-24 h-24">
                 <AvatarImage src={candidate.profileImage} />
                 <AvatarFallback className="text-2xl">
                   {(candidate.name || '?').split(' ').map(n => n[0]).join('')}
                 </AvatarFallback>
               </Avatar>
-              <div className="flex items-center justify-center mt-2 gap-2 ">
-              
-                <GhostModeButton defaultValue="active" />
-              </div>
+              {isOwn && (
+                <div className="mt-2 flex max-w-full items-center justify-center gap-2">
+                  <GhostModeButton defaultValue="active" />
+                </div>
+              )}
             </div>
             
-            <div className="flex-1 space-y-4">
+            <div className="min-w-0 flex-1 space-y-4">
               <div>
-                <div className="flex items-center gap-2 mb-2">
-                  <h1 className="text-2xl font-bold">{candidate.name}</h1>
+                <div className="mb-2 flex flex-wrap items-center gap-2">
+                  <h1 className="min-w-0 break-words text-2xl font-bold">{candidate.name}</h1>
                   {candidate.isVerified && (
                     <Verified className="h-5 w-5 text-blue-500" />
                   )}
@@ -285,7 +274,7 @@ const ProfilePage = () => {
               variant={isInterested ? "default" : "outline"}
               className="flex-1 sm:flex-none"
             >
-              <Heart className={`ml-2 h-4 w-4 ${isInterested ? 'fill-current' : ''}`} />
+              <Heart className={`h-4 w-4 ${isInterested ? 'fill-current' : ''}`} />
               {isInterested ? 'מעוניין' : 'סמן כמעוניין'}
             </Button>
             
@@ -296,38 +285,40 @@ const ProfilePage = () => {
             >
               {cvRequested ? (
                 <>
-                  <EyeOff className="ml-2 h-4 w-4" />
+                  <EyeOff className="h-4 w-4" />
                   בקשה נשלחה
                 </>
               ) : (
                 <>
-                  <Eye className="ml-2 h-4 w-4" />
+                  <Eye className="h-4 w-4" />
                   בקש לראות קורות חיים
                 </>
               )}
             </Button>
             
             <Button variant="outline" className="flex-1 sm:flex-none">
-              <MessageCircle className="ml-2 h-4 w-4" />
+              <MessageCircle className="h-4 w-4" />
               שלח הודעה
             </Button>
             
-            <Button variant="ghost" size="icon">
+            <Button variant="ghost" size="icon" aria-label="שיתוף פרופיל">
               <Share2 className="h-4 w-4" />
             </Button>
           </div>
           )}
 
-            {/* Profile Management Buttons (local demo edits, see profileStorage) */}
+            {/* Profile management (edit / CV) is for the owner only — never
+              shown on someone else's profile. */}
+          {isOwn && (
           <div className="flex flex-wrap gap-3 mt-4 pt-4 border-t">
             <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
               <DialogTrigger asChild>
                 <Button variant="outline" className="flex-1 sm:flex-none">
-                  <Edit3 className="ml-2 h-4 w-4" />
+                  <Edit3 className="h-4 w-4" />
                   עריכת פרטים
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+              <DialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto sm:max-w-3xl">
                 <DialogHeader>
                   <DialogTitle>עריכת פרופיל</DialogTitle>
                 </DialogHeader>
@@ -527,11 +518,11 @@ const ProfilePage = () => {
                     </div>
                   </div>
                   
-                  <div className="flex justify-end gap-2 pt-4">
-                    <Button type="button" variant="outline" onClick={() => setIsEditDialogOpen(false)}>
+                  <div className="sticky bottom-0 -mx-1 flex justify-end gap-2 bg-background/95 px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-sm">
+                    <Button type="button" variant="outline" className="min-h-[44px] flex-1 sm:flex-none" onClick={() => setIsEditDialogOpen(false)}>
                       ביטול
                     </Button>
-                    <Button type="submit">
+                    <Button type="submit" className="min-h-[44px] flex-1 sm:flex-none">
                       שמור שינויים
                     </Button>
                   </div>
@@ -547,36 +538,14 @@ const ProfilePage = () => {
               style={{ display: 'none' }}
             />
             
-            <Button variant="outline" onClick={triggerFileUpload} className="flex-1 sm:flex-none">
-              <Upload className="ml-2 h-4 w-4" />
-              {cvFile ? cvFile.name : 'העלה קורות חיים'}
+            <Button variant="outline" onClick={triggerFileUpload} className="min-w-0 flex-1 sm:flex-none">
+              <Upload className="h-4 w-4 shrink-0" />
+              <span className="min-w-0 truncate">
+                {cvFile ? cvFile.name : candidate.cvFileName || 'העלה קורות חיים'}
+              </span>
             </Button>
-            
-            {!isOwn && (
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button variant="destructive" className="flex-1 sm:flex-none">
-                  <Trash2 className="ml-2 h-4 w-4" />
-                  מחק פרופיל
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>האם אתה בטוח?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    פעולה זו תמחק את הפרופיל שלך לצמיתות. לא ניתן לבטל פעולה זו.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>ביטול</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-                    מחק פרופיל
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-            )}
           </div>
+          )}
         </CardContent>
       </Card>
 
@@ -644,8 +613,8 @@ const ProfilePage = () => {
               <CardContent>
                 <div className="flex items-center gap-2">
                   <FileText className="h-4 w-4 text-blue-500" />
-                  <span className="text-sm truncate">{candidate.cvFileName}</span>
-                  <Button variant="ghost" size="sm">
+                  <span className="min-w-0 flex-1 truncate text-sm" title={candidate.cvFileName}>{candidate.cvFileName}</span>
+                  <Button variant="ghost" size="icon" aria-label="הורדת קורות חיים">
                     <Download className="h-4 w-4" />
                   </Button>
                 </div>
